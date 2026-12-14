@@ -10,6 +10,7 @@ interface StoreCtx {
   sessions: Session[]
   active: Session | null
   loading: boolean
+  error: string | null
   reload: () => Promise<void>
   streak: number // trzeźwość (obecnie ukryta w UI)
   record: number
@@ -36,14 +37,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const uid = auth?.user.id
   const [sessions, setSessions] = useState<Session[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   const reload = useCallback(async () => {
     if (!uid) { setSessions([]); setLoading(false); return }
-    const data = must(
-      await supabase.from('sessions').select('*, drinks(*)').order('started_at', { ascending: false }),
-    ) as Session[]
-    setSessions(data)
-    setLoading(false)
+    try {
+      const data = must(
+        await supabase.from('sessions').select('*, drinks(*)').order('started_at', { ascending: false }),
+      ) as Session[]
+      setSessions(data)
+      setError(null)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setLoading(false)
+    }
   }, [uid])
 
   useEffect(() => { void reload() }, [reload])
@@ -58,7 +66,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [sessions, profile])
 
   const api: StoreCtx = {
-    sessions, active, loading, reload, streak, record, drinkStreak: dStreak, drinkRecord: dRecord,
+    sessions, active, loading, error, reload, streak, record, drinkStreak: dStreak, drinkRecord: dRecord,
     async startSession(title = 'Melanż', startedAt = new Date(), endedAt = null) {
       const row = must(await supabase.from('sessions').insert({
         user_id: uid, title, started_at: startedAt.toISOString(), ended_at: endedAt?.toISOString() ?? null,

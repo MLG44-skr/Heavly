@@ -1,6 +1,6 @@
 # Minimalna konfiguracja pod integrację GitHub ↔ Supabase.
 # Migracje z ./migrations wchodzą do bazy po merge do gałęzi produkcyjnej.
-project_id = "proof"
+project_id = "heavly"
 
 [db]
 major_version = 17

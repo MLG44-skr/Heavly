@@ -57,7 +57,7 @@ export default function ChallengeDetail() {
         <h1 className="font-display mt-1 text-2xl font-semibold">{c.title}</h1>
         <div className="text-sm text-[#8d8da3]">{METRICS[c.metric].label} · {live ? 'trwa' : 'zakończone'} do {new Date(c.ends_at).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })}</div>
         <button className="btn btn-sm mt-4" onClick={async () => {
-          const text = `Dołącz do wyzwania „${c.title}” w PROOF. Kod: ${c.invite_code}`
+          const text = `Dołącz do wyzwania „${c.title}” w Heavly. Kod: ${c.invite_code}`
           if (navigator.share) { try { await navigator.share({ text }); return } catch { /* anulowano */ } }
           await navigator.clipboard.writeText(c.invite_code); toast('Kod skopiowany')
         }}><Copy size={14} /> Kod: <b className="tracking-widest">{c.invite_code}</b></button>

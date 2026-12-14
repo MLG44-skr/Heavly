@@ -32,7 +32,7 @@ export default function AuthPage() {
   return (
     <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-6 py-10">
       <div className="rise mb-8 text-center">
-        <div className="font-display gold-text text-6xl font-bold tracking-tight">PROOF</div>
+        <div className="font-display gold-text text-6xl font-bold tracking-tight">Heavly</div>
         <p className="mt-2 text-[#8d8da3]">Melanże z głową. Streak, ekipa, promile.</p>
       </div>
       <form onSubmit={submit} className="glass rise space-y-4 p-6">

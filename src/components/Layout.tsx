@@ -16,7 +16,7 @@ export function Layout() {
   return (
     <div className="mx-auto min-h-full max-w-lg pb-28">
       <header className="flex items-center justify-between px-5 pb-2 pt-[max(1.2rem,env(safe-area-inset-top))]">
-        <div className="font-display text-2xl font-bold tracking-tight"><span className="gold-text">PROOF</span></div>
+        <div className="font-display text-2xl font-bold tracking-tight"><span className="gold-text">Heavly</span></div>
         <Link to="/profile" aria-label="Profil" className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pl-3 pr-1 text-sm">
           {profile?.nickname}
           <Avatar nickname={profile?.nickname} color={profile?.color} url={profile?.avatar_url} size={28} />

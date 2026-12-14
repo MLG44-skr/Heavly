@@ -1,4 +1,4 @@
-# PROOF
+# Heavly
 
 Tracker melanży w stylu Stravy: sesje, promile (Widmark), skaner kodów kreskowych, znajomi, wyzwania i lokalizacja na mapie. Mobile-first PWA.
 

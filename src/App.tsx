@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './state/auth'
-import { StoreProvider } from './state/store'
+import { StoreProvider, useStore } from './state/store'
 import { ToastProvider } from './state/toast'
 import { isConfigured } from './lib/supabase'
 import { Layout } from './components/Layout'
@@ -18,9 +18,46 @@ import Profile from './pages/Profile'
 function Setup() {
   return (
     <div className="mx-auto max-w-md p-8">
-      <h1 className="font-display gold-text text-4xl font-bold">PROOF</h1>
+      <h1 className="font-display gold-text text-4xl font-bold">Heavly</h1>
       <p className="mt-4 text-[#b8b8c8]">Brakuje konfiguracji. Skopiuj <code>.env.example</code> do <code>.env</code> i wpisz <code>VITE_SUPABASE_URL</code> oraz <code>VITE_SUPABASE_ANON_KEY</code>. Szczegóły w README.</p>
     </div>
+  )
+}
+
+function DbError() {
+  const { error, reload } = useStore()
+  if (!error) return null
+  const missing = /relation|schema cache|does not exist|Could not find/i.test(error)
+  return (
+    <div className="mx-auto max-w-lg p-4">
+      <div className="glass space-y-3 p-5" style={{ borderColor: 'rgba(255,92,108,.5)' }}>
+        <div className="font-display text-lg font-semibold">Nie mogę połączyć się z bazą</div>
+        <p className="text-sm text-[#b8b8c8]">{missing ? 'Wygląda na to, że tabel jeszcze nie ma. Wklej migracje 0001, 0002 i 0003 z folderu supabase/migrations w SQL Editor w Supabase.' : 'Sprawdź połączenie i klucze w ustawieniach.'}</p>
+        <code className="block break-words rounded-lg bg-black/40 p-2 text-xs text-[#ff9aa5]">{error}</code>
+        <button className="btn btn-sm" onClick={() => void reload()}>Spróbuj ponownie</button>
+      </div>
+    </div>
+  )
+}
+
+function Routed() {
+  const { error, loading } = useStore()
+  if (loading) return <Spinner />
+  if (error) return <DbError />
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="s/:id" element={<SessionPage />} />
+        <Route path="history" element={<History />} />
+        <Route path="friends" element={<Friends />} />
+        <Route path="challenges" element={<Challenges />} />
+        <Route path="challenges/:id" element={<ChallengeDetail />} />
+        <Route path="map" element={<MapPage />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }
 
@@ -30,19 +67,7 @@ function Gate() {
   if (!auth) return <AuthPage />
   return (
     <StoreProvider>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="s/:id" element={<SessionPage />} />
-          <Route path="history" element={<History />} />
-          <Route path="friends" element={<Friends />} />
-          <Route path="challenges" element={<Challenges />} />
-          <Route path="challenges/:id" element={<ChallengeDetail />} />
-          <Route path="map" element={<MapPage />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+      <Routed />
     </StoreProvider>
   )
 }

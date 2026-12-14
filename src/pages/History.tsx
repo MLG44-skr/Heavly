@@ -69,7 +69,7 @@ export default function History() {
 
   const exportCsv = () => {
     const url = URL.createObjectURL(new Blob([sessionsToCsv(sessions)], { type: 'text/csv;charset=utf-8' }))
-    const a = Object.assign(document.createElement('a'), { href: url, download: `proof-${localDateStr(new Date())}.csv` })
+    const a = Object.assign(document.createElement('a'), { href: url, download: `heavly-${localDateStr(new Date())}.csv` })
     a.click(); URL.revokeObjectURL(url)
   }
 

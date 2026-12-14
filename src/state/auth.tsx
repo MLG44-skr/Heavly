@@ -21,7 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [body, setBody] = useState<BodyStats | null>(null)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setAuth(data.session); setLoading(false) })
+    supabase.auth.getSession().then(({ data }) => setAuth(data.session)).catch(() => setAuth(null)).finally(() => setLoading(false))
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setAuth(s))
     return () => sub.subscription.unsubscribe()
   }, [])
@@ -33,10 +33,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.from('profiles').select('*').eq('id', uid).single(),
       supabase.from('body_stats').select('*').eq('user_id', uid).maybeSingle(),
     ])
-    setProfile((p.data as Profile) ?? null)
+    let prof = (p.data as Profile) ?? null
+    if (!prof && !p.error) {
+      // konto z czasów sprzed migracji: dorabiamy profil (polityka profiles_insert z 0003)
+      const nick = String(auth?.user.user_metadata?.nickname || auth?.user.email?.split('@')[0] || 'gracz').slice(0, 20)
+      const ins = await supabase.from('profiles').insert({ id: uid, nickname: nick }).select('*').single()
+      prof = (ins.data as Profile) ?? null
+    }
+    setProfile(prof)
     const w = b.data?.weight_kg, s = b.data?.sex as Sex | null | undefined
     setBody(w && s ? { weightKg: Number(w), sex: s } : null)
-  }, [uid])
+  }, [uid, auth])
 
   useEffect(() => { void refreshProfile() }, [refreshProfile])
 
