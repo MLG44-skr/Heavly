@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { supabase } from '../lib/supabase'
 import { useAuth } from './auth'
 import type { Drink, Session } from '../lib/types'
-import { localDateStr, longestSoberStreak, soberStreak } from '../lib/dates'
+import { drinkStreak, localDateStr, longestDrinkStreak, longestSoberStreak, soberStreak } from '../lib/dates'
 
 export type DrinkInput = Omit<Drink, 'id' | 'user_id' | 'session_id'>
 
@@ -11,8 +11,10 @@ interface StoreCtx {
   active: Session | null
   loading: boolean
   reload: () => Promise<void>
-  streak: number
+  streak: number // trzeźwość (obecnie ukryta w UI)
   record: number
+  drinkStreak: number // główny streak
+  drinkRecord: number
   startSession: (title?: string, startedAt?: Date, endedAt?: Date | null) => Promise<string>
   updateSession: (id: string, patch: { title?: string; started_at?: string; ended_at?: string | null }) => Promise<void>
   endSession: (id: string) => Promise<void>
@@ -48,15 +50,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const active = useMemo(() => sessions.find((s) => !s.ended_at) ?? null, [sessions])
 
-  const { streak, record } = useMemo(() => {
+  const { streak, record, dStreak, dRecord } = useMemo(() => {
     const days = new Set(sessions.filter((s) => s.drinks.length).map((s) => localDateStr(s.started_at)))
     const first = localDateStr(profile?.created_at ?? new Date())
     const today = localDateStr(new Date())
-    return { streak: soberStreak(days, today, first), record: longestSoberStreak(days, today, first) }
+    return { streak: soberStreak(days, today, first), record: longestSoberStreak(days, today, first), dStreak: drinkStreak(days, today), dRecord: longestDrinkStreak(days) }
   }, [sessions, profile])
 
   const api: StoreCtx = {
-    sessions, active, loading, reload, streak, record,
+    sessions, active, loading, reload, streak, record, drinkStreak: dStreak, drinkRecord: dRecord,
     async startSession(title = 'Melanż', startedAt = new Date(), endedAt = null) {
       const row = must(await supabase.from('sessions').insert({
         user_id: uid, title, started_at: startedAt.toISOString(), ended_at: endedAt?.toISOString() ?? null,

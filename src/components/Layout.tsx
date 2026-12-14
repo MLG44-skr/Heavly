@@ -1,5 +1,6 @@
 import { NavLink, Outlet, Link } from 'react-router-dom'
-import { Flame, History, MapPin, Trophy, Users, User } from 'lucide-react'
+import { Flame, History, MapPin, Trophy, Users } from 'lucide-react'
+import { Avatar } from './Avatar'
 import { useAuth } from '../state/auth'
 
 const TABS = [
@@ -18,9 +19,7 @@ export function Layout() {
         <div className="font-display text-2xl font-bold tracking-tight"><span className="gold-text">PROOF</span></div>
         <Link to="/profile" aria-label="Profil" className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pl-3 pr-1 text-sm">
           {profile?.nickname}
-          <span className="flex h-7 w-7 items-center justify-center rounded-full text-[#1a1203]" style={{ background: profile?.color ?? '#f5b84b' }}>
-            <User size={15} />
-          </span>
+          <Avatar nickname={profile?.nickname} color={profile?.color} url={profile?.avatar_url} size={28} />
         </Link>
       </header>
       <main className="px-4"><Outlet /></main>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, localDateStr, longestSoberStreak, soberStreak } from './dates'
+import { addDays, drinkStreak, localDateStr, longestDrinkStreak, longestSoberStreak, soberStreak } from './dates'
 
 describe('daty lokalne', () => {
   it('localDateStr używa czasu lokalnego, nie UTC', () => {
@@ -24,4 +24,15 @@ describe('streak', () => {
   it('rekord ≥ obecny streak', () => {
     expect(longestSoberStreak(new Set(['2026-01-02']), '2026-01-20', first)).toBe(18)
   })
+})
+
+describe('streak alkoholowy', () => {
+  const d = (...x: string[]) => new Set(x)
+  it('piłeś dziś i wczoraj → 2', () => expect(drinkStreak(d('2026-01-09', '2026-01-10'), '2026-01-10')).toBe(2))
+  it('dziś jeszcze nie, ale wczoraj tak → seria żyje', () => expect(drinkStreak(d('2026-01-08', '2026-01-09'), '2026-01-10')).toBe(2))
+  it('przerwa dłuższa niż dzień → 0', () => expect(drinkStreak(d('2026-01-07'), '2026-01-10')).toBe(0))
+  it('brak picia → 0', () => expect(drinkStreak(d(), '2026-01-10')).toBe(0))
+  it('rekord = najdłuższy ciąg', () => expect(longestDrinkStreak(d('2026-01-01', '2026-01-02', '2026-01-03', '2026-01-10', '2026-01-11'))).toBe(3))
+  it('rekord przez zmianę miesiąca', () => expect(longestDrinkStreak(d('2026-01-31', '2026-02-01'))).toBe(2))
+  it('rekord pustego = 0', () => expect(longestDrinkStreak(d())).toBe(0))
 })

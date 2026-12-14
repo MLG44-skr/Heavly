@@ -6,6 +6,7 @@ export interface Profile {
   id: string
   nickname: string
   color: string
+  avatar_url: string | null
   created_at: string
 }
 
@@ -62,6 +63,7 @@ export interface LeaderRow {
   user_id: string
   nickname: string
   color: string
+  avatar_url?: string | null
   units: number
   drink_days: number
   sober_days: number
@@ -74,5 +76,5 @@ export interface LocationRow {
   lng: number
   note: string | null
   created_at: string
-  profiles?: { nickname: string; color: string } | null
+  profiles?: { nickname: string; color: string; avatar_url: string | null } | null
 }

@@ -7,6 +7,7 @@ import { useAsync } from '../lib/useAsync'
 import { Empty, Spinner } from '../components/ui'
 import { METRICS } from './Challenges'
 import { fmt } from '../lib/stats'
+import { Avatar } from '../components/Avatar'
 import type { Challenge, LeaderRow, Metric } from '../lib/types'
 
 const score = (m: Metric, r: LeaderRow) => (m === 'sober_days' ? r.sober_days : r.units)
@@ -26,7 +27,10 @@ export default function ChallengeDetail() {
     ])
     if (c.error) throw c.error
     if (l.error) throw l.error
-    return { c: c.data as Challenge, rows: (l.data ?? []) as LeaderRow[] }
+    const rows = (l.data ?? []) as LeaderRow[]
+    const { data: ps } = await supabase.from('profiles').select('id,avatar_url').in('id', rows.map((r) => r.user_id))
+    const av = new Map((ps ?? []).map((p: { id: string; avatar_url: string | null }) => [p.id, p.avatar_url]))
+    return { c: c.data as Challenge, rows: rows.map((r) => ({ ...r, avatar_url: av.get(r.user_id) ?? null })) }
   }, [id])
 
   if (loading) return <Spinner />
@@ -63,7 +67,7 @@ export default function ChallengeDetail() {
         {sorted.map((r, i) => (
           <div key={r.user_id} className="glass flex items-center gap-3 p-3" style={r.user_id === auth!.user.id ? { borderColor: 'rgba(245,184,75,.5)' } : undefined}>
             <div className="font-display w-8 text-center text-xl">{['🥇', '🥈', '🥉'][i] ?? i + 1}</div>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full font-semibold text-[#1a1203]" style={{ background: r.color }}>{r.nickname[0]?.toUpperCase()}</span>
+            <Avatar nickname={r.nickname} color={r.color} url={r.avatar_url} />
             <div className="flex-1"><div className="font-medium">{r.nickname}</div><div className="text-xs text-[#8d8da3]">{r.drink_days} dni z piciem · {r.sober_days} trzeźwych</div></div>
             <div className="font-display text-xl font-semibold">{fmt(score(c.metric, r), c.metric === 'sober_days' ? 0 : 1)} <span className="text-xs text-[#8d8da3]">{label}</span></div>
           </div>

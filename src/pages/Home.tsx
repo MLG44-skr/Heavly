@@ -13,7 +13,7 @@ import { DrinkSheet } from '../components/DrinkSheet'
 import { Confirm, Spinner, Stat } from '../components/ui'
 
 export default function Home() {
-  const { sessions, active, streak, record, loading, startSession, endSession, addDrink } = useStore()
+  const { sessions, active, drinkStreak, drinkRecord, loading, startSession, endSession, addDrink } = useStore()
   const { body } = useAuth()
   const toast = useToast()
   const nav = useNavigate()
@@ -33,9 +33,10 @@ export default function Home() {
   return (
     <div className="space-y-4">
       <section className="glass rise relative overflow-hidden p-6 text-center">
-        <div className="label">Dni bez alkoholu</div>
-        <div className="font-display gold-text text-8xl font-bold leading-none">{streak}</div>
-        <div className="mt-2 text-sm text-[#8d8da3]">rekord: <b className="text-white">{record}</b> {record === 1 ? 'dzień' : 'dni'}</div>
+        <div className="label">Streak alkoholowy</div>
+        <div className="font-display gold-text text-8xl font-bold leading-none">{drinkStreak}</div>
+        <div className="mt-1 text-sm text-[#b8b8c8]">{drinkStreak === 1 ? 'dzień' : 'dni'} z rzędu</div>
+        <div className="mt-2 text-sm text-[#8d8da3]">rekord: <b className="text-white">{drinkRecord}</b> {drinkRecord === 1 ? 'dzień' : 'dni'}</div>
       </section>
 
       {active ? (
@@ -52,9 +53,9 @@ export default function Home() {
             <div><div className="font-display text-xl font-semibold">{Math.round(tot!.kcal)}</div><div className="label !mb-0">kcal</div></div>
           </div>
           <div className="flex gap-2">
-            <button className="btn btn-primary flex-1" onClick={() => setAdding(true)}><Plus size={18} /> Dodaj drinka</button>
-            <Link to={`/s/${active.id}`} className="btn">Szczegóły</Link>
-            <button className="btn btn-danger" aria-label="Zakończ melanż" onClick={() => setEnding(true)}><Square size={16} /></button>
+            <button className="btn btn-primary min-w-0 flex-1 !px-3" onClick={() => setAdding(true)}><Plus size={18} /> Dodaj drinka</button>
+            <Link to={`/s/${active.id}`} className="btn !px-3">Szczegóły</Link>
+            <button className="btn btn-danger !px-3" aria-label="Zakończ melanż" onClick={() => setEnding(true)}><Square size={16} /></button>
           </div>
           {bacLevel(bac) === 'danger' && (
             <p className="rounded-xl bg-danger/10 p-3 text-sm text-[#ff9aa5]">Jesteś mocno wstawiony ({formatBac(bac)}‰). Woda, jedzenie, nie wsiadaj za kółko, nie wracaj sam.</p>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, LogOut } from 'lucide-react'
+import { ArrowLeft, Camera, LogOut, Trash2 } from 'lucide-react'
+import { Avatar } from '../components/Avatar'
+import { removeAvatar, uploadAvatar } from '../lib/avatar'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../state/auth'
@@ -16,6 +18,14 @@ export default function Profile() {
   const [color, setColor] = useState('#f5b84b')
   const [weight, setWeight] = useState('')
   const [sex, setSex] = useState<Sex | ''>('')
+  const [upBusy, setUpBusy] = useState(false)
+
+  const onFile = async (f?: File) => {
+    if (!f) return
+    setUpBusy(true)
+    try { await uploadAvatar(auth!.user.id, f); await refreshProfile(); toast('Awatar ustawiony') }
+    catch (e) { toast((e as Error).message, 'error') } finally { setUpBusy(false) }
+  }
 
   useEffect(() => {
     if (profile) { setNick(profile.nickname); setColor(profile.color) }
@@ -38,9 +48,21 @@ export default function Profile() {
     <div className="space-y-4">
       <Link to="/" className="btn btn-sm w-fit" aria-label="Wstecz"><ArrowLeft size={16} /></Link>
       <section className="glass space-y-4 p-5">
+        <div className="flex items-center gap-4">
+          <Avatar nickname={nick} color={color} url={profile?.avatar_url} size={80} />
+          <div className="flex flex-col gap-2">
+            <label className="btn btn-sm cursor-pointer">
+              <Camera size={14} /> {upBusy ? 'Wgrywam…' : 'Zmień zdjęcie'}
+              <input type="file" accept="image/*" className="sr-only" disabled={upBusy} onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+            {profile?.avatar_url && (
+              <button className="btn btn-sm btn-danger" onClick={async () => { try { await removeAvatar(auth!.user.id); await refreshProfile(); toast('Awatar usunięty') } catch (e) { toast((e as Error).message, 'error') } }}><Trash2 size={14} /> Usuń</button>
+            )}
+          </div>
+        </div>
         <div><label className="label" htmlFor="pn">Nick</label><input id="pn" className="input" value={nick} maxLength={24} onChange={(e) => setNick(e.target.value)} /></div>
         <div>
-          <div className="label">Kolor</div>
+          <div className="label">Kolor (gdy brak zdjęcia)</div>
           <div className="flex gap-2">{COLORS.map((c) => <button key={c} aria-label={`Kolor ${c}`} onClick={() => setColor(c)} className="h-8 w-8 rounded-full" style={{ background: c, outline: color === c ? '2px solid #fff' : 'none', outlineOffset: 2 }} />)}</div>
         </div>
       </section>

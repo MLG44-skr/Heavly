@@ -43,6 +43,27 @@ export function longestSoberStreak(drinkDays: Set<string>, today: string, firstD
   return Math.max(best, dayNum(today) - dayNum(prev))
 }
 
+/**
+ * Streak alkoholowy: kolejne dni z piciem. Żyje, jeśli piłeś dziś albo wczoraj
+ * (dzisiaj jeszcze się nie skończyło). Dalej: 0.
+ */
+export function drinkStreak(drinkDays: Set<string>, today: string): number {
+  let d = drinkDays.has(today) ? today : addDays(today, -1)
+  let n = 0
+  while (drinkDays.has(d)) { n++; d = addDays(d, -1) }
+  return n
+}
+
+export function longestDrinkStreak(drinkDays: Set<string>): number {
+  const days = [...drinkDays].sort()
+  let best = 0, run = 0
+  for (let i = 0; i < days.length; i++) {
+    run = i > 0 && dayNum(days[i]) - dayNum(days[i - 1]) === 1 ? run + 1 : 1
+    best = Math.max(best, run)
+  }
+  return best
+}
+
 export const formatDuration = (ms: number) => {
   const m = Math.max(0, Math.floor(ms / 60_000))
   const h = Math.floor(m / 60)

@@ -5,11 +5,10 @@ import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
 import { useAsync } from '../lib/useAsync'
 import { Empty, Spinner } from '../components/ui'
+import { Avatar } from '../components/Avatar'
 import type { Friendship, Profile } from '../lib/types'
 
-const Dot = ({ p }: { p: Pick<Profile, 'color' | 'nickname'> }) => (
-  <span className="flex h-9 w-9 items-center justify-center rounded-full font-semibold text-[#1a1203]" style={{ background: p.color }}>{p.nickname[0]?.toUpperCase()}</span>
-)
+const Dot = ({ p }: { p: Pick<Profile, 'color' | 'nickname' | 'avatar_url'> }) => <Avatar nickname={p.nickname} color={p.color} url={p.avatar_url} />
 
 export default function Friends() {
   const { auth } = useAuth()

@@ -2,7 +2,7 @@
 
 Tracker melanży w stylu Stravy: sesje, promile (Widmark), skaner kodów kreskowych, znajomi, wyzwania i lokalizacja na mapie. Mobile-first PWA.
 
-**Hero stat to streak dni bez alkoholu**, nie ilość wypitego. Wyzwania „kto wypił najwięcej" są, ale obok nich są „najmniej" i „najwięcej trzeźwych dni".
+**Hero stat to streak alkoholowy** (kolejne dni z piciem, żyje do końca następnego dnia). Streak trzeźwości jest policzony w `store`, ale ukryty w UI. Wyzwania mają też warianty „najmniej" i „trzeźwe dni".
 
 ## Stack
 
@@ -16,7 +16,7 @@ cp .env.example .env     # uzupełnij klucze
 npm run dev
 ```
 
-1. **Supabase**: utwórz projekt, w SQL Editor wklej `supabase/migrations/0001_init.sql`. W Authentication → Providers zostaw Email (na start wyłącz „Confirm email", jeśli chcesz bez potwierdzania maili).
+1. **Supabase**: utwórz projekt, w SQL Editor wklej po kolei `supabase/migrations/0001_init.sql` i `0002_avatars.sql` (awatary, bucket Storage). W Authentication → Providers zostaw Email (na start wyłącz „Confirm email", jeśli chcesz bez potwierdzania maili).
 2. **Google Maps**: w Google Cloud włącz *Maps JavaScript API*, wygeneruj klucz i **ogranicz go do domeny** (HTTP referrer). Bez klucza mapa się nie pokaże, ale lokalizacje działają jako linki.
 3. `.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_MAPS_API_KEY`.
 

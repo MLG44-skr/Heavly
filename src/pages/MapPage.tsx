@@ -6,6 +6,7 @@ import { useToast } from '../state/toast'
 import { useAsync } from '../lib/useAsync'
 import { loadGoogleMaps, mapsEnabled, mapsLink } from '../lib/maps'
 import { Empty, Spinner } from '../components/ui'
+import { Avatar } from '../components/Avatar'
 import type { LocationRow } from '../lib/types'
 
 const ago = (iso: string) => {
@@ -23,7 +24,7 @@ export default function MapPage() {
   const [mapErr, setMapErr] = useState('')
 
   const { data, loading, reload } = useAsync(async () => {
-    const { data, error } = await supabase.from('locations').select('*, profiles(nickname,color)').order('created_at', { ascending: false }).limit(200)
+    const { data, error } = await supabase.from('locations').select('*, profiles(nickname,color,avatar_url)').order('created_at', { ascending: false }).limit(200)
     if (error) throw error
     const latest = new Map<string, LocationRow>()
     for (const r of (data ?? []) as LocationRow[]) if (!latest.has(r.user_id)) latest.set(r.user_id, r)
@@ -91,7 +92,7 @@ export default function MapPage() {
         {!data?.length && <Empty>Nikt nic nie wysłał.</Empty>}
         {data?.map((r) => (
           <a key={r.id} href={mapsLink(r.lat, r.lng)} target="_blank" rel="noreferrer" className="glass flex items-center gap-3 p-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full font-semibold text-[#1a1203]" style={{ background: r.profiles?.color ?? '#f5b84b' }}>{(r.profiles?.nickname ?? profile?.nickname ?? '?')[0].toUpperCase()}</span>
+            <Avatar nickname={r.profiles?.nickname ?? profile?.nickname} color={r.profiles?.color} url={r.profiles?.avatar_url} />
             <div className="flex-1"><div className="font-medium">{r.user_id === uid ? 'Ty' : r.profiles?.nickname}</div><div className="text-xs text-[#8d8da3]">{ago(r.created_at)}{r.note ? ` · ${r.note}` : ''}</div></div>
             <ExternalLink size={16} className="text-[#8d8da3]" />
           </a>
