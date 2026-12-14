@@ -1,0 +1,39 @@
+import { NavLink, Outlet, Link } from 'react-router-dom'
+import { Flame, History, MapPin, Trophy, Users, User } from 'lucide-react'
+import { useAuth } from '../state/auth'
+
+const TABS = [
+  { to: '/', label: 'Start', icon: Flame, end: true },
+  { to: '/history', label: 'Historia', icon: History },
+  { to: '/challenges', label: 'Wyzwania', icon: Trophy },
+  { to: '/map', label: 'Mapa', icon: MapPin },
+  { to: '/friends', label: 'Ekipa', icon: Users },
+]
+
+export function Layout() {
+  const { profile } = useAuth()
+  return (
+    <div className="mx-auto min-h-full max-w-lg pb-28">
+      <header className="flex items-center justify-between px-5 pb-2 pt-[max(1.2rem,env(safe-area-inset-top))]">
+        <div className="font-display text-2xl font-bold tracking-tight"><span className="gold-text">PROOF</span></div>
+        <Link to="/profile" aria-label="Profil" className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 py-1 pl-3 pr-1 text-sm">
+          {profile?.nickname}
+          <span className="flex h-7 w-7 items-center justify-center rounded-full text-[#1a1203]" style={{ background: profile?.color ?? '#f5b84b' }}>
+            <User size={15} />
+          </span>
+        </Link>
+      </header>
+      <main className="px-4"><Outlet /></main>
+      <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg px-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
+        <div className="glass flex justify-around p-1.5" style={{ background: 'rgba(13,13,20,.85)' }}>
+          {TABS.map(({ to, label, icon: Icon, end }) => (
+            <NavLink key={to} to={to} end={end} aria-label={label}
+              className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] transition ${isActive ? 'bg-gold-400/15 text-gold-300' : 'text-[#7d7d92]'}`}>
+              <Icon size={20} />{label}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+    </div>
+  )
+}

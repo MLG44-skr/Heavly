@@ -1,0 +1,59 @@
+# PROOF
+
+Tracker melanży w stylu Stravy: sesje, promile (Widmark), skaner kodów kreskowych, znajomi, wyzwania i lokalizacja na mapie. Mobile-first PWA.
+
+**Hero stat to streak dni bez alkoholu**, nie ilość wypitego. Wyzwania „kto wypił najwięcej" są, ale obok nich są „najmniej" i „najwięcej trzeźwych dni".
+
+## Stack
+
+Vite + React + TypeScript + Tailwind v4 · Supabase (Auth, Postgres, RLS) · Google Maps JS API · OpenFoodFacts · ZXing (fallback skanera).
+
+## Start
+
+```bash
+npm install
+cp .env.example .env     # uzupełnij klucze
+npm run dev
+```
+
+1. **Supabase**: utwórz projekt, w SQL Editor wklej `supabase/migrations/0001_init.sql`. W Authentication → Providers zostaw Email (na start wyłącz „Confirm email", jeśli chcesz bez potwierdzania maili).
+2. **Google Maps**: w Google Cloud włącz *Maps JavaScript API*, wygeneruj klucz i **ogranicz go do domeny** (HTTP referrer). Bez klucza mapa się nie pokaże, ale lokalizacje działają jako linki.
+3. `.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_MAPS_API_KEY`.
+
+Komendy: `npm test` (promile, streak, parsery), `npm run typecheck`, `npm run build`.
+
+## Jak liczymy
+
+| | |
+|---|---|
+| Gramy alkoholu | `ml × (% / 100) × 0,789` |
+| Jednostka | `ml × % / 1000` |
+| Kalorie | gramy × 7 |
+| Promile | Widmark: `g / (waga × r)`, r = 0,68 (M) / 0,55 (K) |
+| Eliminacja | 0,15‰/h z **jednej wspólnej puli** (drinki sortowane w czasie), nie osobno na drinka |
+| Absorpcja | natychmiastowa → szczyt lekko zawyżony (bezpieczniej) |
+
+To szacunek z błędem ±25%. **Nie służy do decyzji o prowadzeniu auta.**
+
+Daty zawsze w czasie lokalnym (`localDateStr`), nigdy `toISOString()`. Melanż przez północ liczy się do dnia startu sesji.
+
+## Prywatność i bezpieczeństwo
+
+- Każda tabela ma RLS. Sesje i drinki widzi tylko właściciel.
+- Waga i płeć siedzą w osobnej tabeli `body_stats`, tylko dla właściciela.
+- Ranking wyzwań liczy funkcja `challenge_leaderboard` (security definer, tylko dla członków), nikt nie czyta cudzych drinków.
+- Lokalizację widzą tylko znajomi i tylko przez 3 h (polityka RLS, nie filtr w kliencie). Nic nie leci w tle, wysyłasz ręcznie.
+- Klucz `anon` jest publiczny z założenia, całą ochronę robi RLS.
+
+## Skaner
+
+Natywny `BarcodeDetector` (Chrome/Android), ZXing na Safari/iOS/Firefox. Kamera wymaga HTTPS (localhost też działa). Kolejność: baza `products` (wpisy społeczności) → OpenFoodFacts → ręcznie, a ręczny wpis zapisuje się do `products` dla wszystkich.
+
+## Mapa drogowa
+
+- [ ] Deploy (Vercel/Netlify/Cloudflare Pages) + własna domena
+- [ ] Service worker i offline queue dla drinków
+- [ ] Powiadomienia push („ktoś wysłał lokalizację")
+- [ ] Sesje grupowe (wspólny melanż, jeden live ranking)
+- [ ] Moderacja `products` (zgłaszanie błędnych wpisów)
+- [ ] Prawny pakiet pod produkt: regulamin, polityka prywatności, zgoda 18+, RODO (dane o zdrowiu i lokalizacja)

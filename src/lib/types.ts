@@ -1,0 +1,78 @@
+import type { Sex } from './alcohol'
+
+export type DrinkType = 'beer' | 'wine' | 'cocktail' | 'shot' | 'cider' | 'other'
+
+export interface Profile {
+  id: string
+  nickname: string
+  color: string
+  created_at: string
+}
+
+export interface BodyRow {
+  user_id: string
+  weight_kg: number | null
+  sex: Sex | null
+}
+
+export interface Drink {
+  id: string
+  session_id: string
+  user_id: string
+  name: string | null
+  type: DrinkType
+  volume_ml: number
+  abv: number
+  qty: number
+  price: number | null
+  note: string | null
+  barcode: string | null
+  consumed_at: string
+}
+
+export interface Session {
+  id: string
+  user_id: string
+  title: string
+  started_at: string
+  ended_at: string | null
+  drinks: Drink[]
+}
+
+export interface Friendship {
+  id: string
+  requester: string
+  addressee: string
+  status: 'pending' | 'accepted'
+}
+
+export type Metric = 'most_units' | 'least_units' | 'sober_days'
+
+export interface Challenge {
+  id: string
+  creator: string
+  title: string
+  metric: Metric
+  starts_at: string
+  ends_at: string
+  invite_code: string
+}
+
+export interface LeaderRow {
+  user_id: string
+  nickname: string
+  color: string
+  units: number
+  drink_days: number
+  sober_days: number
+}
+
+export interface LocationRow {
+  id: string
+  user_id: string
+  lat: number
+  lng: number
+  note: string | null
+  created_at: string
+  profiles?: { nickname: string; color: string } | null
+}

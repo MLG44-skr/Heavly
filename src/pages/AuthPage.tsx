@@ -1,0 +1,50 @@
+import { useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { useToast } from '../state/toast'
+
+export default function AuthPage() {
+  const toast = useToast()
+  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [email, setEmail] = useState('')
+  const [pass, setPass] = useState('')
+  const [nick, setNick] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      if (mode === 'in') {
+        const { error } = await supabase.auth.signInWithPassword({ email, password: pass })
+        if (error) throw error
+      } else {
+        if (nick.trim().length < 2) throw new Error('Nick min. 2 znaki')
+        const { data, error } = await supabase.auth.signUp({ email, password: pass, options: { data: { nickname: nick.trim() } } })
+        if (error) throw error
+        if (!data.session) toast('Sprawdź maila i potwierdź konto', 'ok')
+      }
+    } catch (err) {
+      const m = (err as Error).message
+      toast(m.includes('Invalid login') ? 'Zły mail lub hasło' : m, 'error')
+    } finally { setBusy(false) }
+  }
+
+  return (
+    <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-6 py-10">
+      <div className="rise mb-8 text-center">
+        <div className="font-display gold-text text-6xl font-bold tracking-tight">PROOF</div>
+        <p className="mt-2 text-[#8d8da3]">Melanże z głową. Streak, ekipa, promile.</p>
+      </div>
+      <form onSubmit={submit} className="glass rise space-y-4 p-6">
+        {mode === 'up' && <div><label className="label" htmlFor="an">Nick</label><input id="an" className="input" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={24} autoComplete="nickname" /></div>}
+        <div><label className="label" htmlFor="ae">E-mail</label><input id="ae" type="email" required className="input" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
+        <div><label className="label" htmlFor="ap">Hasło</label><input id="ap" type="password" required minLength={6} className="input" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></div>
+        <button className="btn btn-primary w-full" disabled={busy}>{busy ? '…' : mode === 'in' ? 'Zaloguj' : 'Załóż konto'}</button>
+        <button type="button" className="w-full text-sm text-[#8d8da3]" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
+          {mode === 'in' ? 'Nie masz konta? Załóż' : 'Masz konto? Zaloguj'}
+        </button>
+      </form>
+      <p className="mt-6 text-center text-xs text-[#6b6b80]">Aplikacja nie zachęca do picia. Pij odpowiedzialnie, tylko 18+.</p>
+    </div>
+  )
+}

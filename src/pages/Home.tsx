@@ -1,0 +1,81 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Plus, Play, Square } from 'lucide-react'
+import { useStore } from '../state/store'
+import { useAuth } from '../state/auth'
+import { useToast } from '../state/toast'
+import { useNow } from '../lib/useNow'
+import { calcBAC, formatBac, bacLevel } from '../lib/alcohol'
+import { fmt, money, sessionTotals } from '../lib/stats'
+import { formatDuration } from '../lib/dates'
+import { BacInfo, BacRing } from '../components/BacCard'
+import { DrinkSheet } from '../components/DrinkSheet'
+import { Confirm, Spinner, Stat } from '../components/ui'
+
+export default function Home() {
+  const { sessions, active, streak, record, loading, startSession, endSession, addDrink } = useStore()
+  const { body } = useAuth()
+  const toast = useToast()
+  const nav = useNavigate()
+  const now = useNow(15_000)
+  const [adding, setAdding] = useState(false)
+  const [ending, setEnding] = useState(false)
+
+  if (loading) return <Spinner />
+
+  const weekAgo = now - 7 * 86_400_000
+  const week = sessions.filter((s) => new Date(s.started_at).getTime() >= weekAgo)
+    .reduce((a, s) => { const t = sessionTotals(s); return { u: a.u + t.units, k: a.k + t.kcal, m: a.m + t.spent } }, { u: 0, k: 0, m: 0 })
+
+  const tot = active ? sessionTotals(active) : null
+  const bac = active && body ? calcBAC(active.drinks, body, now) : 0
+
+  return (
+    <div className="space-y-4">
+      <section className="glass rise relative overflow-hidden p-6 text-center">
+        <div className="label">Dni bez alkoholu</div>
+        <div className="font-display gold-text text-8xl font-bold leading-none">{streak}</div>
+        <div className="mt-2 text-sm text-[#8d8da3]">rekord: <b className="text-white">{record}</b> {record === 1 ? 'dzień' : 'dni'}</div>
+      </section>
+
+      {active ? (
+        <section className="glass rise space-y-4 p-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2"><span className="live-dot" /><span className="font-display text-lg font-semibold">{active.title}</span></div>
+            <span className="text-sm text-[#8d8da3]">{formatDuration(now - new Date(active.started_at).getTime())}</span>
+          </div>
+          <div className="flex justify-center"><BacRing bac={bac} /></div>
+          <BacInfo bac={bac} hasBody={!!body} />
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div><div className="font-display text-xl font-semibold">{tot!.count}</div><div className="label !mb-0">drinki</div></div>
+            <div><div className="font-display text-xl font-semibold">{fmt(tot!.units)}</div><div className="label !mb-0">jednostki</div></div>
+            <div><div className="font-display text-xl font-semibold">{Math.round(tot!.kcal)}</div><div className="label !mb-0">kcal</div></div>
+          </div>
+          <div className="flex gap-2">
+            <button className="btn btn-primary flex-1" onClick={() => setAdding(true)}><Plus size={18} /> Dodaj drinka</button>
+            <Link to={`/s/${active.id}`} className="btn">Szczegóły</Link>
+            <button className="btn btn-danger" aria-label="Zakończ melanż" onClick={() => setEnding(true)}><Square size={16} /></button>
+          </div>
+          {bacLevel(bac) === 'danger' && (
+            <p className="rounded-xl bg-danger/10 p-3 text-sm text-[#ff9aa5]">Jesteś mocno wstawiony ({formatBac(bac)}‰). Woda, jedzenie, nie wsiadaj za kółko, nie wracaj sam.</p>
+          )}
+        </section>
+      ) : (
+        <button className="btn btn-primary rise w-full !py-5 text-lg" onClick={async () => {
+          try { const id = await startSession(); toast('Melanż wystartował 🍻'); nav(`/s/${id}`) } catch (e) { toast((e as Error).message, 'error') }
+        }}><Play size={20} /> Zacznij melanż</button>
+      )}
+
+      <div className="grid grid-cols-3 gap-2">
+        <Stat label="7 dni" value={fmt(week.u)} sub="jednostek" />
+        <Stat label="7 dni" value={Math.round(week.k)} sub="kcal" />
+        <Stat label="7 dni" value={money(week.m)} sub="wydane" />
+      </div>
+
+      <DrinkSheet open={adding} onClose={() => setAdding(false)} onSave={(d) => addDrink(active!.id, d)} />
+      <Confirm open={ending} text="Zakończyć ten melanż? Trafi do historii." confirmLabel="Zakończ"
+        onNo={() => setEnding(false)} onYes={async () => { setEnding(false); await endSession(active!.id); toast('Melanż zakończony') }} />
+    </div>
+  )
+}
+
