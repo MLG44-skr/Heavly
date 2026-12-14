@@ -1,7 +1,7 @@
 name: Deploy (GitHub Pages)
 on:
   push:
-    branches: [main]
+    branches: [main, claude/nifty-goldberg-95cyjb] # domyślna gałąź repo (na razie nie ma main)
   workflow_dispatch:
 
 permissions:
