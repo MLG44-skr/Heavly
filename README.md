@@ -20,6 +20,17 @@ npm run dev
 2. **Google Maps**: w Google Cloud włącz *Maps JavaScript API*, wygeneruj klucz i **ogranicz go do domeny** (HTTP referrer). Bez klucza mapa się nie pokaże, ale lokalizacje działają jako linki.
 3. `.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_MAPS_API_KEY`.
 
+## Hosting na GitHub Pages
+
+Workflow `.github/workflows/deploy.yml` buduje i publikuje apkę po każdym pushu na `main`.
+
+1. Repo → Settings → Pages → Source: **GitHub Actions**.
+2. Settings → Secrets and variables → Actions → dodaj `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_MAPS_API_KEY`.
+3. Merge do `main` (albo Actions → Deploy → Run workflow). Adres: `https://<user>.github.io/<repo>/`.
+4. Klucz Google Maps ogranicz do `https://<user>.github.io/*`.
+
+Uwaga: Pages w prywatnym repo wymaga płatnego planu GitHuba. Klucz `anon` z Supabase jest publiczny z założenia (chroni RLS).
+
 Komendy: `npm test` (promile, streak, parsery), `npm run typecheck`, `npm run build`.
 
 ## Jak liczymy
