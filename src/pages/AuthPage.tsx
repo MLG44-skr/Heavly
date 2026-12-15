@@ -4,7 +4,7 @@ import { useToast } from '../state/toast'
 
 export default function AuthPage() {
   const toast = useToast()
-  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [mode, setMode] = useState<'in' | 'up' | 'reset'>('in')
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
   const [nick, setNick] = useState('')
@@ -14,7 +14,12 @@ export default function AuthPage() {
     e.preventDefault()
     setBusy(true)
     try {
-      if (mode === 'in') {
+      if (mode === 'reset') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + import.meta.env.BASE_URL })
+        if (error) throw error
+        toast('Jeśli to konto istnieje, wysłaliśmy link. Sprawdź też spam.')
+        setMode('in')
+      } else if (mode === 'in') {
         const { error } = await supabase.auth.signInWithPassword({ email, password: pass })
         if (error) throw error
       } else {
@@ -38,10 +43,11 @@ export default function AuthPage() {
       <form onSubmit={submit} className="glass rise space-y-4 p-6">
         {mode === 'up' && <div><label className="label" htmlFor="an">Nick</label><input id="an" className="input" value={nick} onChange={(e) => setNick(e.target.value)} maxLength={24} autoComplete="nickname" /></div>}
         <div><label className="label" htmlFor="ae">E-mail</label><input id="ae" type="email" required className="input" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>
-        <div><label className="label" htmlFor="ap">Hasło</label><input id="ap" type="password" required minLength={6} className="input" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></div>
-        <button className="btn btn-primary w-full" disabled={busy}>{busy ? '…' : mode === 'in' ? 'Zaloguj' : 'Załóż konto'}</button>
-        <button type="button" className="w-full text-sm text-[#8d8da3]" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
-          {mode === 'in' ? 'Nie masz konta? Załóż' : 'Masz konto? Zaloguj'}
+        {mode !== 'reset' && <div><label className="label" htmlFor="ap">Hasło</label><input id="ap" type="password" required minLength={6} className="input" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></div>}
+        <button className="btn btn-primary w-full" disabled={busy}>{busy ? '…' : mode === 'in' ? 'Zaloguj' : mode === 'up' ? 'Załóż konto' : 'Wyślij link do resetu'}</button>
+        {mode === 'in' && <button type="button" className="w-full text-sm text-[#8d8da3]" onClick={() => setMode('reset')}>Zapomniałem hasła</button>}
+        <button type="button" className="w-full text-sm text-[#8d8da3]" onClick={() => setMode(mode === 'up' || mode === 'reset' ? 'in' : 'up')}>
+          {mode === 'in' ? 'Nie masz konta? Załóż' : 'Wróć do logowania'}
         </button>
       </form>
       <p className="mt-6 text-center text-xs text-[#6b6b80]">Aplikacja nie zachęca do picia. Pij odpowiedzialnie, tylko 18+.</p>

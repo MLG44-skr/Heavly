@@ -31,6 +31,11 @@ Workflow `.github/workflows/deploy.yml` buduje i publikuje apkę po każdym push
 
 Uwaga: Pages w prywatnym repo wymaga płatnego planu GitHuba. Klucz `anon` z Supabase jest publiczny z założenia (chroni RLS).
 
+## Maile (reset hasła, potwierdzenia)
+
+Darmowy mailer Supabase wysyła kilka maili na godzinę i często ląduje w spamie. Przy większej ekipie podepnij własny SMTP (np. Resend, darmowy plan): Supabase → Authentication → SMTP Settings.
+Żeby link z resetem hasła wracał do apki: Authentication → URL Configuration → **Site URL** = adres apki (`https://<user>.github.io/<repo>/`) i dodaj go też w Redirect URLs.
+
 Komendy: `npm test` (promile, streak, parsery), `npm run typecheck`, `npm run build`.
 
 ## Jak liczymy

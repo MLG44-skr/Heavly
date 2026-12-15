@@ -16,6 +16,7 @@ import MapPage from './pages/MapPage'
 import PartyList from './pages/Party'
 import PartyDetail from './pages/PartyDetail'
 import Profile from './pages/Profile'
+import NewPassword from './pages/NewPassword'
 
 function Setup() {
   return (
@@ -66,9 +67,10 @@ function Routed() {
 }
 
 function Gate() {
-  const { auth, loading } = useAuth()
+  const { auth, loading, recovery } = useAuth()
   if (loading) return <Spinner />
   if (!auth) return <AuthPage />
+  if (recovery) return <NewPassword />
   return (
     <StoreProvider>
       <Routed />

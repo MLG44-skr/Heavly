@@ -10,6 +10,8 @@ interface AuthCtx {
   profile: Profile | null
   body: BodyStats | null // null = profil nie uzupełniony → brak promili
   emergencyPhone: string | null
+  recovery: boolean // użytkownik wszedł z linku „zapomniałem hasła”
+  endRecovery: () => void
   refreshProfile: () => Promise<void>
 }
 const Ctx = createContext<AuthCtx>(null as never)
@@ -21,10 +23,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [body, setBody] = useState<BodyStats | null>(null)
   const [emergencyPhone, setEmergencyPhone] = useState<string | null>(null)
+  const [recovery, setRecovery] = useState(false)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setAuth(data.session)).catch(() => setAuth(null)).finally(() => setLoading(false))
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setAuth(s))
+    const { data: sub } = supabase.auth.onAuthStateChange((e, s) => { if (e === 'PASSWORD_RECOVERY') setRecovery(true); setAuth(s) })
     return () => sub.subscription.unsubscribe()
   }, [])
 
@@ -50,5 +53,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => { void refreshProfile() }, [refreshProfile])
 
-  return <Ctx.Provider value={{ auth, loading, profile, body, emergencyPhone, refreshProfile }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ auth, loading, profile, body, emergencyPhone, recovery, endRecovery: () => setRecovery(false), refreshProfile }}>{children}</Ctx.Provider>
 }

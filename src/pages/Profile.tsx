@@ -94,6 +94,12 @@ export default function Profile() {
         <p className="rounded-xl bg-white/5 p-3 text-xs text-[#b8b8c8]">Promile to szacunek (wzór Widmarka, eliminacja 0,15‰/h) z błędem ±25%. Zależą od jedzenia, tempa, zdrowia, leków. <b>Nigdy nie służą do decyzji, czy możesz prowadzić.</b></p>
       </section>
       <button className="btn btn-primary w-full" onClick={save}>Zapisz</button>
+      <button className="btn w-full" onClick={async () => {
+        const p = prompt('Nowe hasło (min. 6 znaków):')
+        if (!p) return
+        const { error } = await supabase.auth.updateUser({ password: p })
+        toast(error ? error.message : 'Hasło zmienione', error ? 'error' : 'ok')
+      }}>Zmień hasło</button>
       <button className="btn w-full" onClick={() => supabase.auth.signOut()}><LogOut size={16} /> Wyloguj</button>
       <p className="text-center text-xs text-[#6b6b80]">{auth?.user.email}</p>
     </div>
