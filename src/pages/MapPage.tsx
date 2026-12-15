@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ExternalLink, MapPin, Trash2 } from 'lucide-react'
+import { ExternalLink, MapPin, Radio, Trash2 } from 'lucide-react'
+import { LIVE_OPTIONS, liveUntil, onLiveChange, resumeLive, startLive, stopLive } from '../lib/liveShare'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
@@ -22,6 +23,10 @@ export default function MapPage() {
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [mapErr, setMapErr] = useState('')
+  const [until, setUntil] = useState(liveUntil())
+  const [starting, setStarting] = useState(false)
+
+  useEffect(() => { resumeLive(); setUntil(liveUntil()); return onLiveChange(() => setUntil(liveUntil())) }, [])
 
   const { data, loading, reload } = useAsync(async () => {
     const { data, error } = await supabase.from('locations').select('*, profiles(nickname,color,avatar_url)').order('created_at', { ascending: false }).limit(200)
@@ -31,7 +36,7 @@ export default function MapPage() {
     return [...latest.values()]
   }, [uid])
 
-  useEffect(() => { const i = setInterval(() => void reload(), 30_000); return () => clearInterval(i) }, [reload])
+  useEffect(() => { const i = setInterval(() => void reload(), 15_000); return () => clearInterval(i) }, [reload])
 
   // rysowanie mapy
   const map = useRef<google.maps.Map | null>(null)
@@ -110,6 +115,29 @@ export default function MapPage() {
       <div className="glass overflow-hidden"><div ref={el} className="h-72 w-full" aria-label="Mapa ekipy" />{mapErr && <p className="p-3 text-sm text-danger">{mapErr}</p>}</div>
 
       <section className="glass space-y-3 p-4">
+        <div className="flex items-center gap-2"><Radio size={18} className="text-gold-400" /><div className="font-display text-lg font-semibold">Na żywo</div>{until > 0 && <span className="live-dot ml-1" />}</div>
+        {until > 0 ? (
+          <>
+            <p className="text-sm text-[#b8b8c8]">Ekipa widzi Cię na bieżąco do {new Date(until).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}. Trzymaj apkę otwartą, ekran sam się nie wygasi.</p>
+            <button className="btn btn-danger w-full" onClick={async () => { await stopLive(); toast('Przestałeś udostępniać'); void reload() }}>Zakończ udostępnianie</button>
+          </>
+        ) : (
+          <>
+            <div className="flex gap-2">
+              {LIVE_OPTIONS.map((o) => (
+                <button key={o.h} className="btn btn-primary flex-1 !px-2" disabled={starting} onClick={async () => {
+                  setStarting(true)
+                  try { await startLive(o.h); toast(`Udostępniasz na żywo (${o.label})`); void reload() } catch (e) { toast((e as Error).message, 'error') }
+                  setStarting(false)
+                }}>{o.label}</button>
+              ))}
+            </div>
+            <p className="text-xs text-[#8d8da3]">Pozycja odświeża się co ok. 40 s, dopóki apka jest otwarta. Po zablokowaniu ekranu przeglądarka wstrzymuje lokalizację, wtedy znajomi widzą ostatnią znaną.</p>
+          </>
+        )}
+      </section>
+
+      <section className="glass space-y-3 p-4">
         <input className="input" placeholder="Dopisek (np. „bar na rogu”)" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Dopisek do lokalizacji" />
         <button className="btn btn-primary w-full" onClick={share} disabled={busy}><MapPin size={18} /> {busy ? 'Ustalam pozycję…' : 'Wyślij moją lokalizację'}</button>
         <p className="text-xs text-[#8d8da3]">Widzą ją tylko Twoi znajomi i tylko przez 3 godziny. Nic nie śledzimy w tle, wysyłasz tylko wtedy, kiedy klikniesz.</p>
@@ -122,7 +150,7 @@ export default function MapPage() {
         {data?.map((r) => (
           <a key={r.id} href={mapsLink(r.lat, r.lng)} target="_blank" rel="noreferrer" className="glass flex items-center gap-3 p-3">
             <Avatar nickname={r.profiles?.nickname ?? profile?.nickname} color={r.profiles?.color} url={r.profiles?.avatar_url} />
-            <div className="flex-1"><div className="font-medium">{r.user_id === uid ? 'Ty' : r.profiles?.nickname}</div><div className="text-xs text-[#8d8da3]">{ago(r.created_at)}{r.note ? ` · ${r.note}` : ''}</div></div>
+            <div className="flex-1"><div className="font-medium">{r.user_id === uid ? 'Ty' : r.profiles?.nickname}</div><div className="text-xs text-[#8d8da3]">{r.live && Date.now() - new Date(r.created_at).getTime() < 180_000 ? <span className="text-ok">● na żywo</span> : ago(r.created_at)}{r.note ? ` · ${r.note}` : ''}</div></div>
             <ExternalLink size={16} className="text-[#8d8da3]" />
           </a>
         ))}

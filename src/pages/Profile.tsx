@@ -12,6 +12,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
 import { parseNum } from '../components/ui'
+import { THEMES, getTheme, setTheme } from '../lib/theme'
 import type { Sex } from '../lib/alcohol'
 
 const COLORS = ['#f5b84b', '#ff7a59', '#ff5c8a', '#b574ff', '#5b8cff', '#3ddc97', '#4dd0e1', '#e0e0e8']
@@ -21,6 +22,7 @@ export default function Profile() {
   const toast = useToast()
   const { sessions, reload } = useStore()
   const [restoring, setRestoring] = useState(false)
+  const [theme, setThemeState] = useState(getTheme())
   const [notif, setNotif] = useState(notifyEnabled())
   const [nick, setNick] = useState('')
   const [color, setColor] = useState('#f5b84b')
@@ -123,6 +125,16 @@ export default function Profile() {
         <p className="rounded-xl bg-white/5 p-3 text-xs text-[#b8b8c8]">Promile to szacunek (wzór Widmarka, eliminacja 0,15‰/h) z błędem ±25%. Zależą od jedzenia, tempa, zdrowia, leków. <b>Nigdy nie służą do decyzji, czy możesz prowadzić.</b></p>
       </section>
       <button className="btn btn-primary w-full" onClick={save}>Zapisz</button>
+      <section className="glass space-y-3 p-5">
+        <div className="font-display text-lg font-semibold">Motyw</div>
+        <div className="flex flex-wrap gap-2">
+          {THEMES.map((t) => (
+            <button key={t.id} className="chip flex items-center gap-2" data-on={theme === t.id} onClick={() => { setTheme(t.id); setThemeState(t.id) }}>
+              <i className="inline-block h-3 w-3 rounded-full" style={{ background: `linear-gradient(135deg,${t.c300},${t.c500})` }} />{t.name}
+            </button>
+          ))}
+        </div>
+      </section>
       <section className="glass space-y-3 p-5">
         <div className="font-display text-lg font-semibold">Powiadomienia</div>
         {notifySupported() ? (

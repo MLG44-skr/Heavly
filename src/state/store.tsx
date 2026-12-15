@@ -19,7 +19,7 @@ interface StoreCtx {
   drinkStreak: number // główny streak
   drinkRecord: number
   startSession: (title?: string, startedAt?: Date, endedAt?: Date | null, partyId?: string | null) => Promise<string>
-  updateSession: (id: string, patch: { title?: string; started_at?: string; ended_at?: string | null; party_id?: string | null }) => Promise<void>
+  updateSession: (id: string, patch: { title?: string; started_at?: string; ended_at?: string | null; party_id?: string | null; hangover?: number | null }) => Promise<void>
   endSession: (id: string) => Promise<void>
   deleteSession: (id: string) => Promise<void>
   addDrink: (sessionId: string, d: DrinkInput) => Promise<void>

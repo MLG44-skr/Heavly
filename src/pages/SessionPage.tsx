@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Pencil, Plus, Square, Trash2 } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowLeft, Pencil, Plus, Sparkles, Square, Trash2 } from 'lucide-react'
+import { WrappedSheet } from '../components/WrappedSheet'
+import { HangoverPicker } from '../components/HangoverPicker'
+import { sessionWrapped } from '../lib/wrapped'
+import { confetti } from '../lib/confetti'
+import { buzzSuccess } from '../lib/haptics'
 import { useStore } from '../state/store'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
@@ -46,6 +51,8 @@ export default function SessionPage() {
   const [delSession, setDelSession] = useState(false)
   const [ending, setEnding] = useState(false)
   const [edit, setEdit] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const [wrapOpen, setWrapOpen] = useState(params.get('wrapped') === '1')
   const [title, setTitle] = useState('')
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
@@ -105,6 +112,17 @@ export default function SessionPage() {
 
       {live && <SafetyCard bac={bac} drinks={s.drinks} now={now} />}
 
+      {!live && s.drinks.length > 0 && (
+        <section className="glass space-y-3 p-4">
+          <div className="flex items-center justify-between">
+            <div className="label !mb-0">Dzień po: jak się czujesz?</div>
+            <button className="btn btn-sm" onClick={() => setWrapOpen(true)}><Sparkles size={14} /> Podsumowanie</button>
+          </div>
+          <HangoverPicker value={s.hangover} onPick={async (n) => { try { await updateSession(s.id, { hangover: n }); toast('Zapisane. Heavly uczy się Twojego limitu') } catch (e) { toast((e as Error).message, 'error') } }} />
+        </section>
+      )}
+      <WrappedSheet open={wrapOpen} onClose={() => { setWrapOpen(false); if (params.has('wrapped')) setParams({}, { replace: true }) }} data={wrapOpen ? sessionWrapped(s, body) : null} />
+
       <div className="grid grid-cols-4 gap-2">
         <Stat label="Drinki" value={tot.count} />
         <Stat label="Jedn." value={fmt(tot.units)} />
@@ -151,7 +169,7 @@ export default function SessionPage() {
       <Confirm open={!!delDrink} text={`Usunąć „${delDrink?.name || delDrink?.type}” (${delDrink?.qty}×)?`} confirmLabel="Usuń"
         onNo={() => setDelDrink(null)} onYes={async () => { const d = delDrink!; setDelDrink(null); await deleteDrink(d.id); toast('Usunięto drinka') }} />
       <Confirm open={ending} text="Zakończyć ten melanż?" confirmLabel="Zakończ" onNo={() => setEnding(false)}
-        onYes={async () => { setEnding(false); await endSession(s.id); toast('Melanż zakończony'); nav('/history') }} />
+        onYes={async () => { setEnding(false); await endSession(s.id); confetti(); buzzSuccess(); toast('Melanż zakończony'); setWrapOpen(true) }} />
       <Confirm open={delSession} text="Usunąć całą sesję razem z drinkami? Tego nie cofniesz." confirmLabel="Usuń"
         onNo={() => setDelSession(false)} onYes={async () => { await deleteSession(s.id); toast('Sesja usunięta'); nav('/') }} />
 

@@ -36,6 +36,7 @@ export interface Session {
   id: string
   user_id: string
   party_id?: string | null
+  hangover?: number | null
   title: string
   started_at: string
   ended_at: string | null
@@ -77,6 +78,7 @@ export interface LocationRow {
   lat: number
   lng: number
   note: string | null
+  live?: boolean
   created_at: string
   profiles?: { nickname: string; color: string; avatar_url: string | null } | null
 }

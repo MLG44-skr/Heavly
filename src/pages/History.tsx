@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Download, Plus } from 'lucide-react'
+import { Download, Plus, Sparkles } from 'lucide-react'
+import { WrappedSheet } from '../components/WrappedSheet'
+import { yearWrapped, type Wrapped } from '../lib/wrapped'
+import { hangoverInsight, HANGOVER_EMOJI } from '../lib/hangover'
 import { useStore } from '../state/store'
 import { useToast } from '../state/toast'
 import { addDays, formatDuration, localDateStr, toLocalInput } from '../lib/dates'
@@ -50,6 +53,7 @@ function Bars({ byDay }: { byDay: Map<string, number> }) {
 export default function History() {
   const { sessions, loading, startSession } = useStore()
   const toast = useToast()
+  const [wrapped, setWrapped] = useState<Wrapped | null>(null)
   const nav = useNavigate()
   const [adding, setAdding] = useState(false)
   const [title, setTitle] = useState('Melanż')
@@ -84,8 +88,29 @@ export default function History() {
     <div className="space-y-4">
       <div className="flex gap-2">
         <button className="btn btn-primary flex-1" onClick={() => setAdding(true)}><Plus size={18} /> Zaległy melanż</button>
+        <button className="btn" aria-label="Twój rok" disabled={!sessions.length} onClick={() => {
+          const y = new Date().getFullYear()
+          const w = yearWrapped(sessions, y)
+          if (!w) return toast('W tym roku jeszcze nic nie ma', 'error')
+          setWrapped(w)
+        }}><Sparkles size={18} /></button>
         <button className="btn" aria-label="Eksport CSV" onClick={exportCsv} disabled={!sessions.length}><Download size={18} /></button>
       </div>
+      <WrappedSheet open={!!wrapped} onClose={() => setWrapped(null)} data={wrapped} />
+      {(() => {
+        const h = hangoverInsight(sessions)
+        if (!h) return null
+        return (
+          <section className="glass space-y-1 p-4">
+            <div className="label !mb-1">Dzień po · {h.rated} ocen</div>
+            <div className="text-sm text-[#cfcfdc]">
+              {h.okUnits != null && <>Bez kaca kończyło się do ok. <b className="text-white">{fmt(h.okUnits)} j.</b> {HANGOVER_EMOJI[1]}. </>}
+              {h.badUnits != null && <>Przy ok. <b className="text-white">{fmt(h.badUnits)} j.</b> robi się źle {HANGOVER_EMOJI[4]}.</>}
+              {h.okUnits == null && h.badUnits == null && <>Średnia ocena: <b className="text-white">{h.avg.toFixed(1).replace('.', ',')}</b> / 5.</>}
+            </div>
+          </section>
+        )
+      })()}
 
       {sessions.length > 0 && (
         <>

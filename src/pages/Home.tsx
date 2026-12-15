@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Dices, PartyPopper, Plus, Play, Square } from 'lucide-react'
+import { Dices, Home as HomeIcon, PartyPopper, Plus, Play, Square } from 'lucide-react'
+import { HangoverPicker } from '../components/HangoverPicker'
+import { Onboarding } from '../components/Onboarding'
+import { HOME_PROMPT } from '../lib/goHome'
+import { pendingHangover, HANGOVER_EMOJI } from '../lib/hangover'
+import { confetti } from '../lib/confetti'
+import { buzzSuccess } from '../lib/haptics'
+import { useCountUp } from '../lib/useCountUp'
 import { useStore } from '../state/store'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
@@ -15,7 +22,7 @@ import { DrinkSheet } from '../components/DrinkSheet'
 import { Confirm, Spinner, Stat } from '../components/ui'
 
 export default function Home() {
-  const { sessions, active, drinkStreak, drinkRecord, record, loading, startSession, endSession, addDrink } = useStore()
+  const { sessions, active, drinkStreak, drinkRecord, record, loading, startSession, endSession, addDrink, updateSession } = useStore()
   const { body, auth } = useAuth()
   const toast = useToast()
   const nav = useNavigate()
@@ -31,12 +38,16 @@ export default function Home() {
     const prev = localStorage.getItem(key)
     if (prev) {
       const seen = new Set(JSON.parse(prev) as string[])
-      earned.filter((b) => !seen.has(b.id)).forEach((b) => toast(`${b.emoji} Nowa odznaka: ${b.title}`))
+      const fresh = earned.filter((b) => !seen.has(b.id))
+      fresh.forEach((b) => toast(`${b.emoji} Nowa odznaka: ${b.title}`))
+      if (fresh.length) { confetti(); buzzSuccess() }
     }
     localStorage.setItem(key, JSON.stringify(earned.map((b) => b.id)))
   }, [sessions, drinkRecord, record, loading, auth, toast])
 
+  const streakShown = useCountUp(drinkStreak)
   if (loading) return <Spinner />
+  const pending = pendingHangover(sessions, now)
 
   const weekAgo = now - 7 * 86_400_000
   const week = sessions.filter((s) => new Date(s.started_at).getTime() >= weekAgo)
@@ -49,10 +60,17 @@ export default function Home() {
     <div className="space-y-4">
       <section className="glass rise relative overflow-hidden p-6 text-center">
         <div className="label">Streak alkoholowy</div>
-        <div className="font-display gold-text text-8xl font-bold leading-none">{drinkStreak}</div>
+        <div className="font-display gold-text text-8xl font-bold leading-none">{streakShown}</div>
         <div className="mt-1 text-sm text-[#b8b8c8]">{drinkStreak === 1 ? 'dzień' : 'dni'} z rzędu</div>
         <div className="mt-2 text-sm text-[#8d8da3]">rekord: <b className="text-white">{drinkRecord}</b> {drinkRecord === 1 ? 'dzień' : 'dni'}</div>
       </section>
+
+      {pending && !active && (
+        <section className="glass rise space-y-3 p-4">
+          <div className="font-medium">{HANGOVER_EMOJI[3]} Dzień po „{pending.title}”: jak się czujesz?</div>
+          <HangoverPicker onPick={async (n) => { try { await updateSession(pending.id, { hangover: n }); toast('Zapisane. Heavly uczy się Twojego limitu') } catch (e) { toast((e as Error).message, 'error') } }} />
+        </section>
+      )}
 
       {active ? (
         <section className="glass rise space-y-4 p-5">
@@ -73,6 +91,7 @@ export default function Home() {
             <button className="btn btn-danger !px-3" aria-label="Zakończ melanż" onClick={() => setEnding(true)}><Square size={16} /></button>
           </div>
           <SafetyCard bac={bac} drinks={active.drinks} now={now} />
+          <button className="btn w-full" onClick={() => void HOME_PROMPT(toast)}><HomeIcon size={16} /> Wracam do domu</button>
         </section>
       ) : (
         <button className="btn btn-primary rise w-full !py-5 text-lg" onClick={async () => {
@@ -98,7 +117,8 @@ export default function Home() {
 
       <DrinkSheet open={adding} onClose={() => setAdding(false)} onSave={(d) => addDrink(active!.id, d)} />
       <Confirm open={ending} text="Zakończyć ten melanż? Trafi do historii." confirmLabel="Zakończ"
-        onNo={() => setEnding(false)} onYes={async () => { setEnding(false); await endSession(active!.id); toast('Melanż zakończony') }} />
+        onNo={() => setEnding(false)} onYes={async () => { const id = active!.id; setEnding(false); await endSession(id); confetti(); buzzSuccess(); nav(`/s/${id}?wrapped=1`) }} />
+      <Onboarding />
     </div>
   )
 }

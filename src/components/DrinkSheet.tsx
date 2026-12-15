@@ -12,6 +12,8 @@ import { alcoholUnits } from '../lib/alcohol'
 import type { Drink, DrinkType } from '../lib/types'
 import type { DrinkInput } from '../state/store'
 
+import { buzz } from '../lib/haptics'
+
 export function DrinkSheet({ open, onClose, initial, onSave, minTime }: {
   open: boolean
   onClose: () => void
@@ -82,6 +84,7 @@ export function DrinkSheet({ open, onClose, initial, onSave, minTime }: {
       if (needsSaveProduct && barcode && name.trim() && auth) {
         await supabase.from('products').upsert({ barcode, name: name.trim(), abv: a, volume_ml: v, type, created_by: auth.user.id }, { ignoreDuplicates: true })
       }
+      buzz(18)
       toast(initial ? 'Zapisano zmiany' : `Dodano: ${qty}× ${name.trim() || 'drink'}${total >= 2.5 ? ' · 💧 dołóż wodę' : ''}`)
       onClose()
     } catch (e) {
