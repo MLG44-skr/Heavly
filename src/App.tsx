@@ -20,6 +20,7 @@ import PartyList from './pages/Party'
 import PartyDetail from './pages/PartyDetail'
 import Profile from './pages/Profile'
 import NewPassword from './pages/NewPassword'
+import Legal from './pages/Legal'
 
 function Setup() {
   return (
@@ -88,11 +89,16 @@ export default function App() {
   if (!isConfigured) return <Setup />
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-      <ToastProvider>
-        <AuthProvider>
-          <Gate />
-        </AuthProvider>
-      </ToastProvider>
+      <Routes>
+        <Route path="legal/:page" element={<Legal />} />
+        <Route path="*" element={
+          <ToastProvider>
+            <AuthProvider>
+              <Gate />
+            </AuthProvider>
+          </ToastProvider>
+        } />
+      </Routes>
     </BrowserRouter>
   )
 }

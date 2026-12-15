@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Camera, Trash2 } from 'lucide-react'
+import { Camera, Flag, Trash2 } from 'lucide-react'
+import { ReportSheet } from './ReportSheet'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
 import { useAsync } from '../lib/useAsync'
@@ -20,6 +21,7 @@ export function PhotoGrid({ sessionId, partyId, canAdd = true, title = 'Zdjęcia
   const [busy, setBusy] = useState(false)
   const [share, setShare] = useState(true)
   const [open, setOpen] = useState<Photo | null>(null)
+  const [rep, setRep] = useState<string | null>(null)
 
   const { data, loading, reload } = useAsync(
     () => listPhotos(sessionId ? { sessionId } : { partyId: partyId! }),
@@ -70,9 +72,11 @@ export function PhotoGrid({ sessionId, partyId, canAdd = true, title = 'Zdjęcia
           </button>
         ))}
       </div>
+      <ReportSheet target={rep ? { kind: 'photo', id: rep, label: 'zdjęcie' } : null} onClose={() => setRep(null)} />
       <Sheet open={!!open} onClose={() => setOpen(null)} title="Zdjęcie">
         {open?.url && <img src={open.url} alt={open.caption ?? 'Zdjęcie z melanżu'} className="w-full rounded-xl" />}
         <div className="mt-2 text-xs text-[#8d8da3]">{open && new Date(open.created_at).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' })}{open?.party_id ? ' · widzą je uczestnicy imprezy' : open?.private ? ' · prywatne' : ' · widoczne po podpięciu do imprezy'}</div>
+        {open && open.user_id !== uid && <button className="btn btn-sm mt-3" onClick={() => { setRep(open.id); setOpen(null) }}><Flag size={14} /> Zgłoś zdjęcie</button>}
         {open?.user_id === uid && (
           <div className="mt-3 flex gap-2">
           {open.session_id && <button className="btn btn-sm" onClick={async () => {

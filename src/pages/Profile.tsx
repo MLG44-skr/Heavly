@@ -13,6 +13,7 @@ import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
 import { parseNum } from '../components/ui'
 import { THEMES, getTheme, setTheme } from '../lib/theme'
+import { deleteMyAccount } from '../lib/account'
 import type { Sex } from '../lib/alcohol'
 
 const COLORS = ['#f5b84b', '#ff7a59', '#ff5c8a', '#b574ff', '#5b8cff', '#3ddc97', '#4dd0e1', '#e0e0e8']
@@ -187,6 +188,15 @@ export default function Profile() {
         toast(error ? error.message : 'Hasło zmienione', error ? 'error' : 'ok')
       }}>Zmień hasło</button>
       <button className="btn w-full" onClick={() => supabase.auth.signOut()}><LogOut size={16} /> Wyloguj</button>
+      <section className="glass space-y-3 border-danger/30 p-5">
+        <div className="font-display text-lg font-semibold text-[#ff9aa5]">Usuń konto</div>
+        <p className="text-xs text-[#b8b8c8]">Kasuje konto i wszystkie dane: drinki, sesje, zdjęcia, lokalizacje i znajomości. Tego nie cofniesz. Najpierw pobierz kopię zapasową, jeśli chcesz coś zachować.</p>
+        <button className="btn btn-danger w-full" onClick={async () => {
+          if (prompt('Wpisz USUŃ, żeby na pewno skasować konto i wszystkie dane:')?.trim().toUpperCase() !== 'USUŃ') return
+          try { await deleteMyAccount(auth!.user.id); toast('Konto usunięte') } catch (e) { toast((e as Error).message, 'error') }
+        }}><Trash2 size={16} /> Usuń moje konto</button>
+      </section>
+      <p className="text-center text-xs text-[#6b6b80]"><Link to="/legal/privacy" className="underline">Prywatność</Link> · <Link to="/legal/terms" className="underline">Regulamin</Link> · <Link to="/legal/delete-account" className="underline">Usuwanie konta</Link></p>
       <p className="text-center text-xs text-[#6b6b80]">{auth?.user.email}</p>
     </div>
   )

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Copy, Flag, LogOut, QrCode as QrIcon, UserPlus } from 'lucide-react'
+import { ArrowLeft, Ban, Copy, Flag, LogOut, QrCode as QrIcon, UserPlus } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../state/auth'
 import { useStore } from '../state/store'
@@ -11,6 +11,8 @@ import { Avatar } from '../components/Avatar'
 import { Empty, Sheet, Spinner } from '../components/ui'
 import { QrCode } from '../components/QrCode'
 import { partyLink } from '../lib/partyLink'
+import { ReportSheet } from '../components/ReportSheet'
+import { blockUser, type ReportKind } from '../lib/moderation'
 import type { Profile } from '../lib/types'
 import { PhotoGrid } from '../components/PhotoGrid'
 import { useJoinSession } from './Party'
@@ -30,6 +32,7 @@ export default function PartyDetail() {
   const nav = useNavigate()
   const joinSession = useJoinSession()
   const [qr, setQr] = useState(false)
+  const [rep, setRep] = useState<{ kind: ReportKind; id: string; label: string } | null>(null)
   const [inviting, setInviting] = useState(false)
 
   const { data, loading, error, reload } = useAsync(async () => {
@@ -103,6 +106,12 @@ export default function PartyDetail() {
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${(r.units / max) * 100}%`, background: 'linear-gradient(90deg,#ffd98f,#e8962a)', transition: 'width .6s' }} /></div>
               <div className="mt-1 text-[11px] text-[#8d8da3]">{r.drinks} drinków · ostatni: {ago(r.last_drink)}</div>
             </div>
+            {r.user_id !== me && (
+              <div className="flex flex-col gap-1">
+                <button className="text-[#8d8da3]" aria-label={`Zgłoś ${r.nickname}`} onClick={() => setRep({ kind: 'user', id: r.user_id, label: r.nickname })}><Flag size={14} /></button>
+                <button className="text-[#8d8da3]" aria-label={`Zablokuj ${r.nickname}`} onClick={async () => { if (!confirm(`Zablokować ${r.nickname}?`)) return; try { await blockUser(r.user_id); toast('Zablokowany'); void reload() } catch (e) { toast((e as Error).message, 'error') } }}><Ban size={14} /></button>
+              </div>
+            )}
           </div>
         ))}
       </section>
@@ -117,6 +126,7 @@ export default function PartyDetail() {
           <div className="font-display text-2xl tracking-[.3em] text-gold-300">{party.invite_code}</div>
         </div>
       </Sheet>
+      <ReportSheet target={rep} onClose={() => setRep(null)} />
       <InviteSheet open={inviting} onClose={() => setInviting(false)} partyId={party.id} memberIds={rows.map((r) => r.user_id)} onAdded={() => void reload()} />
 
       {isHost && live && (

@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { Check, Search, UserMinus, UserPlus, X } from 'lucide-react'
+import { Ban, Check, Flag, Search, UserMinus, UserPlus, X } from 'lucide-react'
+import { ReportSheet } from '../components/ReportSheet'
+import { blockUser, type ReportKind } from '../lib/moderation'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
@@ -16,6 +18,7 @@ export default function Friends() {
   const uid = auth!.user.id
   const toast = useToast()
   const [q, setQ] = useState('')
+  const [rep, setRep] = useState<{ kind: ReportKind; id: string; label: string } | null>(null)
   const [results, setResults] = useState<Profile[] | null>(null)
 
   const { data, loading, reload } = useAsync(async () => {
@@ -89,6 +92,8 @@ export default function Friends() {
         {friends.map((r) => (
           <div key={r.id} className="glass flex items-center gap-3 p-3">
             <Dot p={r.other} /><span className="flex-1">{r.other.nickname}</span>
+            <button className="btn btn-sm" aria-label={`Zgłoś ${r.other.nickname}`} onClick={() => setRep({ kind: 'user', id: r.other.id, label: r.other.nickname })}><Flag size={14} /></button>
+            <button className="btn btn-sm" aria-label={`Zablokuj ${r.other.nickname}`} onClick={() => confirm(`Zablokować ${r.other.nickname}? Zniknie z ekipy i nie zaprosi Cię ponownie.`) && act(() => blockUser(r.other.id).then(() => ({ error: null }), (e: Error) => ({ error: { message: e.message } })), 'Zablokowany')}><Ban size={14} /></button>
             <button className="btn btn-sm btn-danger" aria-label={`Usuń ${r.other.nickname}`} onClick={() => confirm(`Usunąć ${r.other.nickname} z ekipy?`) && act(() => supabase.from('friendships').delete().eq('id', r.id), 'Usunięto')}><UserMinus size={14} /></button>
           </div>
         ))}
@@ -104,6 +109,7 @@ export default function Friends() {
           ))}
         </section>
       )}
+      <ReportSheet target={rep} onClose={() => setRep(null)} />
     </div>
   )
 }
