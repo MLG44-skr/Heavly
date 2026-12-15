@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Copy, Flag, LogOut } from 'lucide-react'
+import { ArrowLeft, Copy, Flag, LogOut, QrCode as QrIcon, UserPlus } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../state/auth'
 import { useStore } from '../state/store'
@@ -8,7 +8,10 @@ import { useToast } from '../state/toast'
 import { useAsync } from '../lib/useAsync'
 import { fmt } from '../lib/stats'
 import { Avatar } from '../components/Avatar'
-import { Empty, Spinner } from '../components/ui'
+import { Empty, Sheet, Spinner } from '../components/ui'
+import { QrCode } from '../components/QrCode'
+import { partyLink } from '../lib/partyLink'
+import type { Profile } from '../lib/types'
 import { PhotoGrid } from '../components/PhotoGrid'
 import { useJoinSession } from './Party'
 import type { Party, PartyRow } from '../lib/types'
@@ -26,6 +29,8 @@ export default function PartyDetail() {
   const toast = useToast()
   const nav = useNavigate()
   const joinSession = useJoinSession()
+  const [qr, setQr] = useState(false)
+  const [inviting, setInviting] = useState(false)
 
   const { data, loading, error, reload } = useAsync(async () => {
     const [p, b] = await Promise.all([
@@ -70,11 +75,15 @@ export default function PartyDetail() {
       <section className="glass rise p-5 text-center">
         <div className="flex items-center justify-center gap-2">{live && <span className="live-dot" />}<h1 className="font-display text-2xl font-semibold">{party.title}</h1></div>
         <div className="text-sm text-[#8d8da3]">{rows.length} osób · {live ? 'trwa' : 'zakończona'}</div>
-        <button className="btn btn-sm mt-4" onClick={async () => {
-          const text = `Dołącz do imprezy „${party.title}” w Heavly. Kod: ${party.invite_code}`
-          if (navigator.share) { try { await navigator.share({ text }); return } catch { /* anulowano */ } }
-          await navigator.clipboard.writeText(party.invite_code); toast('Kod skopiowany')
-        }}><Copy size={14} /> Kod: <b className="tracking-widest">{party.invite_code}</b></button>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <button className="btn btn-sm btn-primary" onClick={() => setQr(true)}><QrIcon size={14} /> Pokaż QR</button>
+          {live && <button className="btn btn-sm" onClick={() => setInviting(true)}><UserPlus size={14} /> Dodaj ekipę</button>}
+          <button className="btn btn-sm" onClick={async () => {
+            const text = `Dołącz do imprezy „${party.title}” w Heavly: ${partyLink(party.invite_code)} (kod: ${party.invite_code})`
+            if (navigator.share) { try { await navigator.share({ text }); return } catch { /* anulowano */ } }
+            await navigator.clipboard.writeText(text); toast('Link skopiowany')
+          }}><Copy size={14} /> <b className="tracking-widest">{party.invite_code}</b></button>
+        </div>
       </section>
 
       {live && !attached && (
@@ -101,6 +110,15 @@ export default function PartyDetail() {
 
       <PhotoGrid partyId={party.id} title="Galeria imprezy" canAdd={live} />
 
+      <Sheet open={qr} onClose={() => setQr(false)} title={party.title}>
+        <div className="space-y-3 text-center">
+          <QrCode value={partyLink(party.invite_code)} />
+          <p className="text-sm text-[#b8b8c8]">Niech znajomi zeskanują to aparatem w telefonie albo w Heavly (Imprezy → Kod / QR).</p>
+          <div className="font-display text-2xl tracking-[.3em] text-gold-300">{party.invite_code}</div>
+        </div>
+      </Sheet>
+      <InviteSheet open={inviting} onClose={() => setInviting(false)} partyId={party.id} memberIds={rows.map((r) => r.user_id)} onAdded={() => void reload()} />
+
       {isHost && live && (
         <button className="btn w-full" onClick={async () => {
           if (!confirm('Zakończyć imprezę dla wszystkich?')) return
@@ -110,5 +128,41 @@ export default function PartyDetail() {
         }}><Flag size={16} /> Zakończ imprezę</button>
       )}
     </div>
+  )
+}
+
+/** Dodaje do imprezy ludzi z mojej ekipy, od razu widzą ją na swojej liście. */
+function InviteSheet({ open, onClose, partyId, memberIds, onAdded }: { open: boolean; onClose: () => void; partyId: string; memberIds: string[]; onAdded: () => void }) {
+  const { auth } = useAuth()
+  const toast = useToast()
+  const me = auth!.user.id
+  const { data, loading, reload } = useAsync(async () => {
+    if (!open) return [] as Profile[]
+    const { data: fr, error } = await supabase.from('friendships').select('requester,addressee').eq('status', 'accepted')
+    if (error) throw error
+    const ids = (fr ?? []).map((f) => (f.requester === me ? f.addressee : f.requester) as string)
+    if (!ids.length) return [] as Profile[]
+    const { data: ps } = await supabase.from('profiles').select('*').in('id', ids)
+    return (ps ?? []) as Profile[]
+  }, [open, me])
+  const free = (data ?? []).filter((p) => !memberIds.includes(p.id))
+  return (
+    <Sheet open={open} onClose={onClose} title="Dodaj ekipę do imprezy">
+      {loading ? <Spinner /> : !free.length ? <Empty>Wszyscy z Twojej ekipy już tu są (albo nikogo jeszcze nie masz).</Empty> : (
+        <div className="divide-y divide-white/5">
+          {free.map((p) => (
+            <div key={p.id} className="flex items-center gap-3 py-2">
+              <Avatar nickname={p.nickname} color={p.color} url={p.avatar_url} size={36} />
+              <div className="flex-1 truncate font-medium">{p.nickname}</div>
+              <button className="btn btn-sm btn-primary" onClick={async () => {
+                const { error } = await supabase.rpc('party_add_friend', { p_party: partyId, p_user: p.id })
+                if (error) return toast(error.message, 'error')
+                toast(`${p.nickname} dodany`); onAdded(); void reload()
+              }}>Dodaj</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </Sheet>
   )
 }

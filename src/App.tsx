@@ -13,6 +13,9 @@ import Friends from './pages/Friends'
 import Challenges from './pages/Challenges'
 import ChallengeDetail from './pages/ChallengeDetail'
 import MapPage from './pages/MapPage'
+import Games from './pages/Games'
+import GamePlay from './pages/GamePlay'
+import JoinParty from './pages/JoinParty'
 import PartyList from './pages/Party'
 import PartyDetail from './pages/PartyDetail'
 import Profile from './pages/Profile'
@@ -57,7 +60,10 @@ function Routed() {
         <Route path="challenges" element={<Challenges />} />
         <Route path="challenges/:id" element={<ChallengeDetail />} />
         <Route path="map" element={<MapPage />} />
+        <Route path="games" element={<Games />} />
+        <Route path="games/:id" element={<GamePlay />} />
         <Route path="party" element={<PartyList />} />
+        <Route path="join/:code" element={<JoinParty />} />
         <Route path="party/:id" element={<PartyDetail />} />
         <Route path="profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />

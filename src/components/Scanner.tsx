@@ -6,7 +6,7 @@ declare global {
 }
 
 /** Skaner EAN/UPC. Natywny BarcodeDetector (Chrome/Android), fallback ZXing (Safari/iOS/Firefox). */
-export function Scanner({ onDetect }: { onDetect: (code: string) => void }) {
+export function Scanner({ onDetect, qr = false }: { onDetect: (code: string) => void; qr?: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
   const [err, setErr] = useState('')
   const [manual, setManual] = useState('')
@@ -32,7 +32,7 @@ export function Scanner({ onDetect }: { onDetect: (code: string) => void }) {
           const v = video.current!
           v.srcObject = stream
           await v.play()
-          const det = new window.BarcodeDetector!({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
+          const det = new window.BarcodeDetector!({ formats: qr ? ['qr_code'] : ['ean_13', 'ean_8', 'upc_a', 'upc_e'] })
           const timer = setInterval(async () => {
             try { const r = await det.detect(v); if (r[0]) found(r[0].rawValue) } catch { /* klatka bez kodu */ }
           }, 200)
@@ -51,7 +51,7 @@ export function Scanner({ onDetect }: { onDetect: (code: string) => void }) {
     }
     void start()
     return () => { stopped = true; cleanup() }
-  }, [found])
+  }, [found, qr])
 
   return (
     <div>
@@ -61,11 +61,11 @@ export function Scanner({ onDetect }: { onDetect: (code: string) => void }) {
           style={{ boxShadow: '0 0 0 999px rgba(0,0,0,.45)' }} />
         {err && <div className="absolute inset-0 flex items-center justify-center bg-black/80 p-6 text-center text-sm">{err}</div>}
       </div>
-      <p className="mt-2 text-center text-xs text-[#8d8da3]">Ustaw kod kreskowy w ramce</p>
-      <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) found(manual.trim()) }}>
+      <p className="mt-2 text-center text-xs text-[#8d8da3]">{qr ? 'Nakieruj na kod QR imprezy' : 'Ustaw kod kreskowy w ramce'}</p>
+      {!qr && <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) found(manual.trim()) }}>
         <input className="input" inputMode="numeric" placeholder="…albo wpisz kod EAN" value={manual} onChange={(e) => setManual(e.target.value.replace(/\D/g, ''))} />
         <button className="btn btn-primary" disabled={manual.length < 8}>OK</button>
-      </form>
+      </form>}
     </div>
   )
 }
