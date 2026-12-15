@@ -72,3 +72,7 @@ body {
 .rise { animation: rise .35s ease both; }
 @keyframes pulse-ring { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
 .live-dot { width: 8px; height: 8px; border-radius: 99px; background: var(--color-danger); animation: pulse-ring 1.4s infinite; }
+
+/* kafelki OSM w ciemnym motywie (odwrócenie jasności bez psucia kolorów) */
+.osm-dark { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.7); }
+.leaflet-container { background: #0d0d14; font-family: inherit; }

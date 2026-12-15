@@ -49,7 +49,7 @@ export default function MapPage() {
       if (dead || !el.current) return
       if (!lmap.current) {
         lmap.current = L.map(el.current, { zoomControl: false, attributionControl: true }).setView([52.23, 21.01], 12)
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '© OpenStreetMap, © CARTO' }).addTo(lmap.current)
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'osm-dark', attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(lmap.current)
         lgroup.current = L.layerGroup().addTo(lmap.current)
       }
       lgroup.current!.clearLayers()
