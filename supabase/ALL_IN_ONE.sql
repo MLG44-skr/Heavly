@@ -1,5 +1,4 @@
--- Heavly: WSZYSTKIE migracje w jednym pliku (dla NOWEJ bazy). Supabase → SQL Editor → wklej całość → Run.
--- Jeśli już puściłeś 0001-0003, wklej tylko supabase/migrations/0004_friends_stats.sql.
+-- Heavly: wszystkie migracje (dla NOWEJ bazy).
 
 -- ═════ supabase/migrations/0001_init.sql ═════
 -- PROOF – schemat bazy. Uruchom w Supabase: SQL Editor -> wklej -> Run.
@@ -304,9 +303,10 @@ select p.id from public.profiles p
 where not exists (select 1 from public.body_stats b where b.user_id = p.id);
 
 -- ═════ supabase/migrations/0004_friends_stats.sql ═════
+alter table public.profiles add column if not exists share_stats boolean not null default true;
+
 -- Statystyki ekipy. Znajomi widzą tylko zagregowane liczby (nie pojedyncze drinki),
 -- i tylko jeśli właściciel zostawił włączone "share_stats". Własne dane widzisz zawsze.
-alter table public.profiles add column if not exists share_stats boolean not null default true;
 
 create or replace function public.friends_stats()
 returns table (

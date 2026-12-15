@@ -1,6 +1,7 @@
+alter table public.profiles add column if not exists share_stats boolean not null default true;
+
 -- Statystyki ekipy. Znajomi widzą tylko zagregowane liczby (nie pojedyncze drinki),
 -- i tylko jeśli właściciel zostawił włączone "share_stats". Własne dane widzisz zawsze.
-alter table public.profiles add column if not exists share_stats boolean not null default true;
 
 create or replace function public.friends_stats()
 returns table (
