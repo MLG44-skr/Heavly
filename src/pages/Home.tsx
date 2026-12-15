@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { PartyPopper, Plus, Play, Square } from 'lucide-react'
 import { useStore } from '../state/store'
@@ -10,17 +10,31 @@ import { fmt, money, sessionTotals } from '../lib/stats'
 import { formatDuration } from '../lib/dates'
 import { BacInfo, BacRing } from '../components/BacCard'
 import { SafetyCard } from '../components/SafetyCard'
+import { computeBadges } from '../lib/badges'
 import { DrinkSheet } from '../components/DrinkSheet'
 import { Confirm, Spinner, Stat } from '../components/ui'
 
 export default function Home() {
-  const { sessions, active, drinkStreak, drinkRecord, loading, startSession, endSession, addDrink } = useStore()
-  const { body } = useAuth()
+  const { sessions, active, drinkStreak, drinkRecord, record, loading, startSession, endSession, addDrink } = useStore()
+  const { body, auth } = useAuth()
   const toast = useToast()
   const nav = useNavigate()
   const now = useNow(15_000)
   const [adding, setAdding] = useState(false)
   const [ending, setEnding] = useState(false)
+
+  // nowa odznaka → toast (pierwsze uruchomienie tylko zapamiętuje stan)
+  useEffect(() => {
+    if (loading || !auth) return
+    const key = `heavly:badges:${auth.user.id}`
+    const earned = computeBadges({ sessions, drinkRecord, soberRecord: record }).filter((b) => b.earned)
+    const prev = localStorage.getItem(key)
+    if (prev) {
+      const seen = new Set(JSON.parse(prev) as string[])
+      earned.filter((b) => !seen.has(b.id)).forEach((b) => toast(`${b.emoji} Nowa odznaka: ${b.title}`))
+    }
+    localStorage.setItem(key, JSON.stringify(earned.map((b) => b.id)))
+  }, [sessions, drinkRecord, record, loading, auth, toast])
 
   if (loading) return <Spinner />
 

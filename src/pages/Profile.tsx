@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Camera, LogOut, Trash2 } from 'lucide-react'
 import { Avatar } from '../components/Avatar'
+import { Badges } from '../components/Badges'
 import { removeAvatar, uploadAvatar } from '../lib/avatar'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -50,6 +51,7 @@ export default function Profile() {
   return (
     <div className="space-y-4">
       <Link to="/" className="btn btn-sm w-fit" aria-label="Wstecz"><ArrowLeft size={16} /></Link>
+      <Badges />
       <section className="glass space-y-4 p-5">
         <div className="flex items-center gap-4">
           <Avatar nickname={nick} color={color} url={profile?.avatar_url} size={80} />
