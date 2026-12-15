@@ -6,7 +6,7 @@ import { useAuth } from '../state/auth'
 import { useStore } from '../state/store'
 import { useToast } from '../state/toast'
 import { useAsync } from '../lib/useAsync'
-import { fmt } from '../lib/stats'
+import { fmtG } from '../lib/stats'
 import { Avatar } from '../components/Avatar'
 import { Empty, Sheet, Spinner } from '../components/ui'
 import { QrCode } from '../components/QrCode'
@@ -99,7 +99,7 @@ export default function PartyDetail() {
             <div className="font-display w-7 text-center text-lg">{['🥇', '🥈', '🥉'][i] ?? i + 1}</div>
             <Avatar nickname={r.nickname} color={r.color} url={r.avatar_url} size={36} />
             <div className="min-w-0 flex-1">
-              <div className="flex justify-between"><span className="truncate font-medium">{r.user_id === me ? 'Ty' : r.nickname}{r.live && <span className="live-dot ml-2 inline-block" />}</span><b>{fmt(r.units)} j.</b></div>
+              <div className="flex justify-between"><span className="truncate font-medium">{r.user_id === me ? 'Ty' : r.nickname}{r.live && <span className="live-dot ml-2 inline-block" />}</span><b>{fmtG(r.units)}</b></div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${(r.units / max) * 100}%`, background: 'linear-gradient(90deg,#ffd98f,#e8962a)', transition: 'width .6s' }} /></div>
               <div className="mt-1 text-[11px] text-[#8d8da3]">{r.drinks} drinków · ostatni: {ago(r.last_drink)}</div>
             </div>

@@ -11,7 +11,7 @@ import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
 import { useNow } from '../lib/useNow'
 import { bacTimeline, calcBAC, simulate, formatBac } from '../lib/alcohol'
-import { drinkTotals, fmt, money, sessionEnd, sessionTotals } from '../lib/stats'
+import { drinkTotals, fmt, fmtG, money, sessionEnd, sessionTotals } from '../lib/stats'
 import { formatDuration, toLocalInput } from '../lib/dates'
 import { BacInfo, BacRing } from '../components/BacCard'
 import { SafetyCard } from '../components/SafetyCard'
@@ -125,7 +125,7 @@ export default function SessionPage() {
 
       <div className="grid grid-cols-4 gap-2">
         <Stat label="Drinki" value={tot.count} />
-        <Stat label="Jedn." value={fmt(tot.units)} />
+        <Stat label="Alkohol" value={fmtG(tot.units)} />
         <Stat label="kcal" value={Math.round(tot.kcal)} />
         <Stat label="Zł" value={fmt(tot.spent, 0)} />
       </div>
@@ -149,7 +149,7 @@ export default function SessionPage() {
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{d.qty}× {d.name || TYPE_META[d.type]?.label}</div>
                 <div className="text-xs text-[#8d8da3]">
-                  {new Date(d.consumed_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })} · {d.volume_ml} ml · {d.abv}% · {fmt(t.units)} j.{d.price ? ` · ${money(t.spent)}` : ''}
+                  {new Date(d.consumed_at).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })} · {d.volume_ml} ml · {d.abv}% · {fmtG(t.units)}{d.price ? ` · ${money(t.spent)}` : ''}
                 </div>
                 {d.note && <div className="truncate text-xs text-[#b8b8c8]">„{d.note}”</div>}
               </div>

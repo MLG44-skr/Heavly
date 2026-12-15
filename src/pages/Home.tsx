@@ -13,7 +13,7 @@ import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
 import { useNow } from '../lib/useNow'
 import { calcBAC } from '../lib/alcohol'
-import { fmt, money, sessionTotals } from '../lib/stats'
+import { fmtG, money, sessionTotals } from '../lib/stats'
 import { formatDuration } from '../lib/dates'
 import { BacInfo, BacRing } from '../components/BacCard'
 import { SafetyCard } from '../components/SafetyCard'
@@ -82,7 +82,7 @@ export default function Home() {
           <BacInfo bac={bac} hasBody={!!body} />
           <div className="grid grid-cols-3 gap-2 text-center">
             <div><div className="font-display text-xl font-semibold">{tot!.count}</div><div className="label !mb-0">drinki</div></div>
-            <div><div className="font-display text-xl font-semibold">{fmt(tot!.units)}</div><div className="label !mb-0">jednostki</div></div>
+            <div><div className="font-display text-xl font-semibold">{fmtG(tot!.units)}</div><div className="label !mb-0">alkoholu</div></div>
             <div><div className="font-display text-xl font-semibold">{Math.round(tot!.kcal)}</div><div className="label !mb-0">kcal</div></div>
           </div>
           <div className="flex gap-2">
@@ -110,7 +110,7 @@ export default function Home() {
       </Link>
 
       <div className="grid grid-cols-3 gap-2">
-        <Stat label="7 dni" value={fmt(week.u)} sub="jednostek" />
+        <Stat label="7 dni" value={fmtG(week.u)} sub="alkoholu" />
         <Stat label="7 dni" value={Math.round(week.k)} sub="kcal" />
         <Stat label="7 dni" value={money(week.m)} sub="wydane" />
       </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAsync } from '../lib/useAsync'
-import { fmt } from '../lib/stats'
+import { fmt, fmtG } from '../lib/stats'
 import { Avatar } from './Avatar'
 import type { FriendStat } from '../lib/types'
 
@@ -38,7 +38,7 @@ export function CrewStats({ refreshKey }: { refreshKey?: unknown }) {
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <div className="glass p-3"><div className="label !mb-1">Razem</div><div className="font-display text-xl font-semibold">{fmt(total, 0)}</div><div className="text-xs text-[#8d8da3]">jednostek</div></div>
+        <div className="glass p-3"><div className="label !mb-1">Razem</div><div className="font-display text-xl font-semibold">{fmtG(total)}</div><div className="text-xs text-[#8d8da3]">czystego alkoholu</div></div>
         <div className="glass p-3"><div className="label !mb-1">Średnio</div><div className="font-display text-xl font-semibold">{fmt(total / rows.length)}</div><div className="text-xs text-[#8d8da3]">na osobę</div></div>
         <div className="glass p-3"><div className="label !mb-1">Ekipa</div><div className="font-display text-xl font-semibold">{rows.length}</div><div className="text-xs text-[#8d8da3]">osób</div></div>
       </div>
@@ -49,7 +49,7 @@ export function CrewStats({ refreshKey }: { refreshKey?: unknown }) {
             <div className="w-5 text-center text-sm text-[#8d8da3]">{i + 1}</div>
             <Avatar nickname={r.nickname} color={r.color} url={r.avatar_url} size={32} />
             <div className="min-w-0 flex-1">
-              <div className="flex justify-between text-sm"><span className="truncate font-medium">{r.is_me ? 'Ty' : r.nickname}</span><b>{fmt(val(r, period))} j.</b></div>
+              <div className="flex justify-between text-sm"><span className="truncate font-medium">{r.is_me ? 'Ty' : r.nickname}</span><b>{fmtG(val(r, period))}</b></div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${(val(r, period) / max) * 100}%`, background: 'linear-gradient(90deg,#ffd98f,#e8962a)' }} /></div>
               <div className="mt-1 text-[11px] text-[#8d8da3]">seria {r.drink_streak} dni (rekord {r.record_streak}) · {r.sober_days_30} trzeźwych z 30 dni · {r.sessions_total} melanży</div>
             </div>

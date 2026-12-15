@@ -2,7 +2,7 @@ import type { Session } from './types'
 import { TYPE_LABEL } from './typeLabels'
 import { drinkTotals, sessionEnd, sessionTotals } from './stats'
 import { localDateStr, longestDrinkStreak } from './dates'
-import { simulate, type BodyStats } from './alcohol'
+import { simulate, unitsToGrams, type BodyStats } from './alcohol'
 
 export interface Wrapped {
   kind: 'session' | 'year'
@@ -15,7 +15,7 @@ export interface Wrapped {
 
 const pl = (n: number, one: string, few: string, many: string) =>
   n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many
-const f1 = (n: number) => n.toFixed(1).replace('.', ',')
+const G = (u: number) => String(Math.round(unitsToGrams(u)))
 const zl = (n: number) => `${Math.round(n)} zł`
 const dur = (ms: number) => { const m = Math.round(ms / 60_000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim() }
 
@@ -43,7 +43,7 @@ export function sessionWrapped(s: Session, body: BodyStats | null): Wrapped {
   return {
     kind: 'session', title: s.title,
     subtitle: new Date(s.started_at).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }),
-    big: { value: f1(t.units), label: 'jednostek alkoholu' }, rows, fun: funLine(t.units),
+    big: { value: G(t.units), label: 'czystego alkoholu (g)' }, rows, fun: funLine(t.units),
   }
 }
 
@@ -65,13 +65,13 @@ export function yearWrapped(sessions: Session[], year: number): Wrapped | null {
     { label: 'Melanże', value: String(ys.length) },
     { label: 'Dni z alkoholem', value: String(days.size) },
     { label: 'Najdłuższy streak', value: `${longestDrinkStreak(days)} ${pl(longestDrinkStreak(days), 'dzień', 'dni', 'dni')}` },
-    { label: 'Rekordowy melanż', value: `${f1(bestU)} j.` },
+    { label: 'Rekordowy melanż', value: `${G(bestU)} g` },
     { label: 'Najczęściej', value: names[wd.indexOf(Math.max(...wd))] },
     { label: 'Hit roku', value: top ? (TYPE_LABEL[top[0]] ?? top[0]) : '-' },
     { label: 'Kalorie', value: `${Math.round(kcal)} kcal` },
   ]
   if (spent > 0) rows.push({ label: 'Wydane', value: zl(spent) })
-  return { kind: 'year', title: `Heavly ${year}`, subtitle: 'Twój rok w liczbach', big: { value: f1(units), label: 'jednostek alkoholu w tym roku' }, rows, fun: funLine(units) }
+  return { kind: 'year', title: `Heavly ${year}`, subtitle: 'Twój rok w liczbach', big: { value: G(units), label: 'g czystego alkoholu w tym roku' }, rows, fun: funLine(units) }
 }
 
 /** Rysuje kartę 1080×1920 (format relacji) na canvasie. */

@@ -7,6 +7,7 @@ import { useAsync } from '../lib/useAsync'
 import { Empty, Spinner } from '../components/ui'
 import { METRICS } from './Challenges'
 import { fmt } from '../lib/stats'
+import { unitsToGrams } from '../lib/alcohol'
 import { Avatar } from '../components/Avatar'
 import type { Challenge, LeaderRow, Metric } from '../lib/types'
 
@@ -39,7 +40,7 @@ export default function ChallengeDetail() {
   const { c, rows } = data
   const sorted = [...rows].sort(sorter(c.metric))
   const live = new Date(c.ends_at).getTime() > Date.now()
-  const label = c.metric === 'sober_days' ? 'dni' : 'j.'
+  const label = c.metric === 'sober_days' ? 'dni' : 'g'
 
   return (
     <div className="space-y-4">
@@ -69,7 +70,7 @@ export default function ChallengeDetail() {
             <div className="font-display w-8 text-center text-xl">{['🥇', '🥈', '🥉'][i] ?? i + 1}</div>
             <Avatar nickname={r.nickname} color={r.color} url={r.avatar_url} />
             <div className="flex-1"><div className="font-medium">{r.nickname}</div><div className="text-xs text-[#8d8da3]">{r.drink_days} dni z piciem · {r.sober_days} trzeźwych</div></div>
-            <div className="font-display text-xl font-semibold">{fmt(score(c.metric, r), c.metric === 'sober_days' ? 0 : 1)} <span className="text-xs text-[#8d8da3]">{label}</span></div>
+            <div className="font-display text-xl font-semibold">{c.metric === 'sober_days' ? fmt(score(c.metric, r), 0) : String(Math.round(unitsToGrams(score(c.metric, r))))} <span className="text-xs text-[#8d8da3]">{label}</span></div>
           </div>
         ))}
       </section>

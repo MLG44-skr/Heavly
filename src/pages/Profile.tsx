@@ -106,7 +106,7 @@ export default function Profile() {
         <label className="flex items-start justify-between gap-4">
           <span>
             <span className="font-display block text-lg font-semibold">Pokazuj moje statystyki ekipie</span>
-            <span className="text-xs text-[#8d8da3]">Znajomi widzą tylko sumy jednostek, serię i liczbę melanży, nigdy pojedyncze drinki, wagę ani promile.</span>
+            <span className="text-xs text-[#8d8da3]">Znajomi widzą tylko sumy wypitego czystego alkoholu, serię i liczbę melanży, nigdy pojedyncze drinki, wagę ani promile.</span>
           </span>
           <input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-[#f5b84b]" checked={share} onChange={(e) => setShare(e.target.checked)} aria-label="Pokazuj moje statystyki ekipie" />
         </label>

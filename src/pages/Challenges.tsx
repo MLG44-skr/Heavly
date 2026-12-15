@@ -10,8 +10,8 @@ import { Empty, Sheet, Spinner } from '../components/ui'
 import type { Challenge, Metric } from '../lib/types'
 
 export const METRICS: Record<Metric, { label: string; desc: string; emoji: string }> = {
-  most_units: { label: 'Kto wypił najwięcej', desc: 'Wygrywa najwięcej jednostek w oknie czasowym', emoji: '🍻' },
-  least_units: { label: 'Kto wypił najmniej', desc: 'Wygrywa najmniej jednostek', emoji: '🧘' },
+  most_units: { label: 'Kto wypił najwięcej', desc: 'Wygrywa najwięcej czystego alkoholu w oknie czasowym', emoji: '🍻' },
+  least_units: { label: 'Kto wypił najmniej', desc: 'Wygrywa najmniej czystego alkoholu', emoji: '🧘' },
   sober_days: { label: 'Najwięcej trzeźwych dni', desc: 'Wygrywa najwięcej dni bez picia', emoji: '🔥' },
 }
 

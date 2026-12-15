@@ -21,6 +21,11 @@ export interface DrinkLike {
 export const gramsOfAlcohol = (ml: number, abv: number, qty = 1) =>
   ml * (abv / 100) * ETHANOL_DENSITY * qty
 
+/** Gramy czystego alkoholu w jednej jednostce aplikacji (10 ml etanolu × 0,789 g/ml). */
+export const GRAMS_PER_UNIT = 10 * ETHANOL_DENSITY
+/** Jednostki → gramy czystego alkoholu (liczba, do obliczeń). */
+export const unitsToGrams = (units: number) => units * GRAMS_PER_UNIT
+
 /** Jednostka wg konwencji aplikacji: ml × % / 1000 */
 export const alcoholUnits = (ml: number, abv: number, qty = 1) => (ml * abv * qty) / 1000
 

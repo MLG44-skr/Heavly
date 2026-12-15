@@ -1,4 +1,5 @@
 import { sessionEnd, sessionTotals } from './stats'
+import { unitsToGrams } from './alcohol'
 import type { Session } from './types'
 
 export interface Badge {
@@ -37,7 +38,7 @@ export function computeBadges({ sessions, drinkRecord, soberRecord }: Ctx): Badg
     b('streak7', '🌋', 'Tydzień non stop', 'Seria 7 dni z piciem', drinkRecord >= 7, `rekord ${drinkRecord}/7`),
     b('sober7', '🧘', 'Czysty tydzień', '7 dni bez alkoholu z rzędu', soberRecord >= 7, `rekord ${soberRecord}/7`),
     b('sober30', '🌿', 'Czysty miesiąc', '30 dni bez alkoholu z rzędu', soberRecord >= 30, `rekord ${soberRecord}/30`),
-    b('hundred', '💯', 'Setka', '100 jednostek łącznie', units >= 100, `${Math.floor(units)}/100`),
+    b('hundred', '💯', 'Setka', '790 g czystego alkoholu łącznie', units >= 100, `${Math.round(unitsToGrams(units))}/790 g`),
     b('marathon', '🌅', 'Do białego rana', 'Melanż trwający 8 godzin lub dłużej', marathon),
     b('accountant', '🧾', 'Księgowy', 'Podaj cenę przy 10 drinkach', priced >= 10, `${priced}/10`),
     b('taster', '🍹', 'Smakosz', 'Pij 5 różnych rodzajów drinków', types >= 5, `${types}/5`),

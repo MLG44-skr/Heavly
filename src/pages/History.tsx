@@ -7,7 +7,7 @@ import { hangoverInsight, HANGOVER_EMOJI } from '../lib/hangover'
 import { useStore } from '../state/store'
 import { useToast } from '../state/toast'
 import { addDays, formatDuration, localDateStr, toLocalInput } from '../lib/dates'
-import { fmt, lastNDays, money, sessionEnd, sessionTotals, sessionsToCsv, typeRanking, unitsByDay } from '../lib/stats'
+import { fmtG, lastNDays, money, sessionEnd, sessionTotals, sessionsToCsv, typeRanking, unitsByDay } from '../lib/stats'
 import { TYPE_META } from '../components/presets'
 import { Empty, Sheet, Spinner, Stat } from '../components/ui'
 
@@ -25,7 +25,7 @@ function Heatmap({ byDay }: { byDay: Map<string, number> }) {
     <div>
       <div className="grid grid-flow-col gap-1" style={{ gridTemplateRows: 'repeat(7, 15px)', gridAutoColumns: '1fr' }}>
         {cells.map((d) => (
-          <div key={d} title={`${d}: ${fmt(byDay.get(d) ?? 0)} j.`} className="rounded-[4px]" style={{ background: shade(byDay.get(d), d > today) }} />
+          <div key={d} title={`${d}: ${fmtG(byDay.get(d) ?? 0)}`} className="rounded-[4px]" style={{ background: shade(byDay.get(d), d > today) }} />
         ))}
       </div>
       <div className="mt-2 flex items-center gap-3 text-[11px] text-[#8d8da3]">
@@ -41,10 +41,10 @@ function Bars({ byDay }: { byDay: Map<string, number> }) {
   const days = lastNDays(14)
   const max = Math.max(5, ...days.map((d) => byDay.get(d) ?? 0))
   return (
-    <div className="flex h-24 items-end gap-1" role="img" aria-label="Jednostki z ostatnich 14 dni">
+    <div className="flex h-24 items-end gap-1" role="img" aria-label="Alkohol z ostatnich 14 dni">
       {days.map((d) => {
         const u = byDay.get(d) ?? 0
-        return <div key={d} title={`${d}: ${fmt(u)} j.`} className="flex-1 rounded-t-md" style={{ height: `${Math.max(4, (u / max) * 100)}%`, background: u ? 'linear-gradient(#f5b84b,#e8962a)' : 'rgba(61,220,151,.3)' }} />
+        return <div key={d} title={`${d}: ${fmtG(u)}`} className="flex-1 rounded-t-md" style={{ height: `${Math.max(4, (u / max) * 100)}%`, background: u ? 'linear-gradient(#f5b84b,#e8962a)' : 'rgba(61,220,151,.3)' }} />
       })}
     </div>
   )
@@ -104,8 +104,8 @@ export default function History() {
           <section className="glass space-y-1 p-4">
             <div className="label !mb-1">Dzień po · {h.rated} ocen</div>
             <div className="text-sm text-[#cfcfdc]">
-              {h.okUnits != null && <>Bez kaca kończyło się do ok. <b className="text-white">{fmt(h.okUnits)} j.</b> {HANGOVER_EMOJI[1]}. </>}
-              {h.badUnits != null && <>Przy ok. <b className="text-white">{fmt(h.badUnits)} j.</b> robi się źle {HANGOVER_EMOJI[4]}.</>}
+              {h.okUnits != null && <>Bez kaca kończyło się do ok. <b className="text-white">{fmtG(h.okUnits)}</b> {HANGOVER_EMOJI[1]}. </>}
+              {h.badUnits != null && <>Przy ok. <b className="text-white">{fmtG(h.badUnits)}</b> robi się źle {HANGOVER_EMOJI[4]}.</>}
               {h.okUnits == null && h.badUnits == null && <>Średnia ocena: <b className="text-white">{h.avg.toFixed(1).replace('.', ',')}</b> / 5.</>}
             </div>
           </section>
@@ -115,13 +115,13 @@ export default function History() {
       {sessions.length > 0 && (
         <>
           <div className="grid grid-cols-3 gap-2">
-            <Stat label="Razem" value={fmt(sum.u, 0)} sub="jednostek" />
+            <Stat label="Razem" value={fmtG(sum.u)} sub="alkoholu" />
             <Stat label="Razem" value={Math.round(sum.k)} sub="kcal" />
             <Stat label="Razem" value={money(sum.m)} sub="wydane" />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Stat label="Średni melanż" value={formatDuration(avgMs)} />
-            <Stat label="Najmocniejszy" value={strongest ? `${fmt(strongest.t.units)} j.` : '–'} sub={strongest?.s.title} />
+            <Stat label="Najmocniejszy" value={strongest ? fmtG(strongest.t.units) : '–'} sub={strongest?.s.title} />
           </div>
           {longest && <Stat label="Najdłuższy" value={formatDuration(sessionEnd(longest) - +new Date(longest.started_at))} sub={longest.title} />}
           <section className="glass p-4"><div className="label">12 tygodni</div><Heatmap byDay={byDay} /></section>
@@ -149,7 +149,7 @@ export default function History() {
               <div className="flex items-center gap-2 font-medium">{!s.ended_at && <span className="live-dot" />}{s.title}</div>
               <div className="text-xs text-[#8d8da3]">{new Date(s.started_at).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })} · {formatDuration(sessionEnd(s) - +new Date(s.started_at))}</div>
             </div>
-            <div className="text-right"><div className="font-display text-lg font-semibold">{fmt(t.units)} j.</div><div className="text-xs text-[#8d8da3]">{t.count} drinków</div></div>
+            <div className="text-right"><div className="font-display text-lg font-semibold">{fmtG(t.units)}</div><div className="text-xs text-[#8d8da3]">{t.count} drinków</div></div>
           </Link>
         ))}
       </section>

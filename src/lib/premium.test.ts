@@ -31,15 +31,21 @@ describe('hangover', () => {
 describe('wrapped', () => {
   it('podsumowanie sesji', () => {
     const w = sessionWrapped(mk('s', '2026-05-01T20:00:00Z', '2026-05-02T00:00:00Z', 4), null)
-    expect(w.big.value).toBe('10,0')
+    expect(w.big.value).toBe('79')
     expect(w.rows.find((r) => r.label === 'Drinki')?.value).toBe('4')
     expect(w.rows.find((r) => r.label === 'Czas')?.value).toBe('4 h')
   })
   it('rok: sumy i rekord', () => {
     const w = yearWrapped([mk('a', '2026-01-03T20:00:00Z', '2026-01-04T01:00:00Z', 2), mk('b', '2026-02-03T20:00:00Z', '2026-02-04T01:00:00Z', 6), mk('c', '2025-02-03T20:00:00Z', null, 9)], 2026)!
-    expect(w.big.value).toBe('20,0')
+    expect(w.big.value).toBe('158')
     expect(w.rows.find((r) => r.label === 'Melanże')?.value).toBe('2')
-    expect(w.rows.find((r) => r.label === 'Rekordowy melanż')?.value).toBe('15,0 j.')
+    expect(w.rows.find((r) => r.label === 'Rekordowy melanż')?.value).toBe('118 g')
     expect(yearWrapped([], 2026)).toBeNull()
   })
+})
+
+import { fmtG } from './stats'
+describe('gramy czystego alkoholu', () => {
+  it('piwo 0,5 l 5% to ok. 20 g', () => expect(fmtG(2.5)).toBe('20 g'))
+  it('od 1 kg pokazuje kilogramy', () => expect(fmtG(130)).toBe('1,0 kg'))
 })
