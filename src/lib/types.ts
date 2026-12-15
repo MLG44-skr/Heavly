@@ -35,6 +35,7 @@ export interface Drink {
 export interface Session {
   id: string
   user_id: string
+  party_id?: string | null
   title: string
   started_at: string
   ended_at: string | null
@@ -93,4 +94,24 @@ export interface FriendStat {
   drink_streak: number
   record_streak: number
   sober_days_30: number
+}
+
+export interface Party {
+  id: string
+  host: string
+  title: string
+  invite_code: string
+  started_at: string
+  ended_at: string | null
+}
+
+export interface PartyRow {
+  user_id: string
+  nickname: string
+  color: string
+  avatar_url: string | null
+  units: number
+  drinks: number
+  last_drink: string | null
+  live: boolean
 }

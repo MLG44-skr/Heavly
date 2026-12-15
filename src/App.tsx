@@ -13,6 +13,8 @@ import Friends from './pages/Friends'
 import Challenges from './pages/Challenges'
 import ChallengeDetail from './pages/ChallengeDetail'
 import MapPage from './pages/MapPage'
+import PartyList from './pages/Party'
+import PartyDetail from './pages/PartyDetail'
 import Profile from './pages/Profile'
 
 function Setup() {
@@ -54,6 +56,8 @@ function Routed() {
         <Route path="challenges" element={<Challenges />} />
         <Route path="challenges/:id" element={<ChallengeDetail />} />
         <Route path="map" element={<MapPage />} />
+        <Route path="party" element={<PartyList />} />
+        <Route path="party/:id" element={<PartyDetail />} />
         <Route path="profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

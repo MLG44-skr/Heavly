@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Plus, Play, Square } from 'lucide-react'
+import { PartyPopper, Plus, Play, Square } from 'lucide-react'
 import { useStore } from '../state/store'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
@@ -66,6 +66,11 @@ export default function Home() {
           try { const id = await startSession(); toast('Melanż wystartował 🍻'); nav(`/s/${id}`) } catch (e) { toast((e as Error).message, 'error') }
         }}><Play size={20} /> Zacznij melanż</button>
       )}
+
+      <Link to={active?.party_id ? `/party/${active.party_id}` : '/party'} className="glass flex items-center gap-3 p-4">
+        <PartyPopper className="text-gold-400" />
+        <div className="flex-1"><div className="font-medium">{active?.party_id ? 'Impreza trwa: zobacz ranking na żywo' : 'Wspólny melanż'}</div><div className="text-xs text-[#8d8da3]">{active?.party_id ? 'Twoje drinki liczą się do imprezy' : 'Załóż imprezę albo dołącz kodem'}</div></div>
+      </Link>
 
       <div className="grid grid-cols-3 gap-2">
         <Stat label="7 dni" value={fmt(week.u)} sub="jednostek" />

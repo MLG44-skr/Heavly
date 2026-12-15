@@ -16,8 +16,8 @@ interface StoreCtx {
   record: number
   drinkStreak: number // główny streak
   drinkRecord: number
-  startSession: (title?: string, startedAt?: Date, endedAt?: Date | null) => Promise<string>
-  updateSession: (id: string, patch: { title?: string; started_at?: string; ended_at?: string | null }) => Promise<void>
+  startSession: (title?: string, startedAt?: Date, endedAt?: Date | null, partyId?: string | null) => Promise<string>
+  updateSession: (id: string, patch: { title?: string; started_at?: string; ended_at?: string | null; party_id?: string | null }) => Promise<void>
   endSession: (id: string) => Promise<void>
   deleteSession: (id: string) => Promise<void>
   addDrink: (sessionId: string, d: DrinkInput) => Promise<void>
@@ -67,9 +67,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const api: StoreCtx = {
     sessions, active, loading, error, reload, streak, record, drinkStreak: dStreak, drinkRecord: dRecord,
-    async startSession(title = 'Melanż', startedAt = new Date(), endedAt = null) {
+    async startSession(title = 'Melanż', startedAt = new Date(), endedAt = null, partyId = null) {
       const row = must(await supabase.from('sessions').insert({
-        user_id: uid, title, started_at: startedAt.toISOString(), ended_at: endedAt?.toISOString() ?? null,
+        user_id: uid, title, started_at: startedAt.toISOString(), ended_at: endedAt?.toISOString() ?? null, party_id: partyId,
       }).select('id').single())
       await reload()
       return (row as { id: string }).id
