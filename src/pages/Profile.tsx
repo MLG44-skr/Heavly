@@ -19,6 +19,7 @@ export default function Profile() {
   const [weight, setWeight] = useState('')
   const [sex, setSex] = useState<Sex | ''>('')
   const [upBusy, setUpBusy] = useState(false)
+  const [share, setShare] = useState(true)
 
   const onFile = async (f?: File) => {
     if (!f) return
@@ -28,7 +29,7 @@ export default function Profile() {
   }
 
   useEffect(() => {
-    if (profile) { setNick(profile.nickname); setColor(profile.color) }
+    if (profile) { setNick(profile.nickname); setColor(profile.color); setShare(profile.share_stats ?? true) }
     if (body) { setWeight(String(body.weightKg).replace('.', ',')); setSex(body.sex) }
   }, [profile, body])
 
@@ -37,7 +38,7 @@ export default function Profile() {
     const w = parseNum(weight)
     if (nick.trim().length < 2) return toast('Nick min. 2 znaki', 'error')
     if (weight && !(w >= 30 && w <= 300)) return toast('Waga 30–300 kg', 'error')
-    const a = await supabase.from('profiles').update({ nickname: nick.trim(), color }).eq('id', uid)
+    const a = await supabase.from('profiles').update({ nickname: nick.trim(), color, share_stats: share }).eq('id', uid)
     if (a.error) return toast(a.error.code === '23505' ? 'Ten nick jest zajęty' : a.error.message, 'error')
     const b = await supabase.from('body_stats').upsert({ user_id: uid, weight_kg: weight ? w : null, sex: sex || null, updated_at: new Date().toISOString() })
     if (b.error) return toast(b.error.message, 'error')
@@ -65,6 +66,15 @@ export default function Profile() {
           <div className="label">Kolor (gdy brak zdjęcia)</div>
           <div className="flex gap-2">{COLORS.map((c) => <button key={c} aria-label={`Kolor ${c}`} onClick={() => setColor(c)} className="h-8 w-8 rounded-full" style={{ background: c, outline: color === c ? '2px solid #fff' : 'none', outlineOffset: 2 }} />)}</div>
         </div>
+      </section>
+      <section className="glass p-5">
+        <label className="flex items-start justify-between gap-4">
+          <span>
+            <span className="font-display block text-lg font-semibold">Pokazuj moje statystyki ekipie</span>
+            <span className="text-xs text-[#8d8da3]">Znajomi widzą tylko sumy jednostek, serię i liczbę melanży, nigdy pojedyncze drinki, wagę ani promile.</span>
+          </span>
+          <input type="checkbox" className="mt-1 h-6 w-6 shrink-0 accent-[#f5b84b]" checked={share} onChange={(e) => setShare(e.target.checked)} aria-label="Pokazuj moje statystyki ekipie" />
+        </label>
       </section>
       <section className="glass space-y-4 p-5">
         <div>

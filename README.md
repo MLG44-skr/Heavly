@@ -17,7 +17,7 @@ npm run dev
 ```
 
 1. **Supabase**: utwórz projekt, w SQL Editor wklej po kolei `supabase/migrations/0001_init.sql` i `0002_avatars.sql` (awatary, bucket Storage). W Authentication → Providers zostaw Email (na start wyłącz „Confirm email", jeśli chcesz bez potwierdzania maili).
-2. **Google Maps**: w Google Cloud włącz *Maps JavaScript API*, wygeneruj klucz i **ogranicz go do domeny** (HTTP referrer). Bez klucza mapa się nie pokaże, ale lokalizacje działają jako linki.
+2. **Mapa**: działa od razu na OpenStreetMap (Leaflet), bez klucza i za darmo. Opcjonalnie Google Maps: włącz *Maps JavaScript API*, wygeneruj klucz i **ogranicz go do domeny** (HTTP referrer).
 3. `.env`: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_GOOGLE_MAPS_API_KEY`.
 
 ## Hosting na GitHub Pages

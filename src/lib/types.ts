@@ -7,6 +7,7 @@ export interface Profile {
   nickname: string
   color: string
   avatar_url: string | null
+  share_stats?: boolean
   created_at: string
 }
 
@@ -77,4 +78,19 @@ export interface LocationRow {
   note: string | null
   created_at: string
   profiles?: { nickname: string; color: string; avatar_url: string | null } | null
+}
+
+export interface FriendStat {
+  user_id: string
+  nickname: string
+  color: string
+  avatar_url: string | null
+  is_me: boolean
+  units_7d: number
+  units_30d: number
+  units_total: number
+  sessions_total: number
+  drink_streak: number
+  record_streak: number
+  sober_days_30: number
 }

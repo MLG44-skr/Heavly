@@ -6,6 +6,7 @@ import { useToast } from '../state/toast'
 import { useAsync } from '../lib/useAsync'
 import { Empty, Spinner } from '../components/ui'
 import { Avatar } from '../components/Avatar'
+import { CrewStats } from '../components/CrewStats'
 import type { Friendship, Profile } from '../lib/types'
 
 const Dot = ({ p }: { p: Pick<Profile, 'color' | 'nickname' | 'avatar_url'> }) => <Avatar nickname={p.nickname} color={p.color} url={p.avatar_url} />
@@ -49,6 +50,8 @@ export default function Friends() {
 
   return (
     <div className="space-y-5">
+      <CrewStats refreshKey={friends.length} />
+
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void search() }}>
         <input className="input" placeholder="Szukaj po nicku…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Szukaj znajomych" />
         <button className="btn btn-primary" aria-label="Szukaj"><Search size={18} /></button>

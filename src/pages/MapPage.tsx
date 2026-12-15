@@ -36,6 +36,39 @@ export default function MapPage() {
   // rysowanie mapy
   const map = useRef<google.maps.Map | null>(null)
   const markers = useRef<google.maps.Marker[]>([])
+  const lmap = useRef<import('leaflet').Map | null>(null)
+  const lgroup = useRef<import('leaflet').LayerGroup | null>(null)
+
+  // mapa bez klucza: OpenStreetMap (Leaflet)
+  useEffect(() => {
+    if (mapsEnabled || !data || !el.current) return
+    let dead = false
+    ;(async () => {
+      const L = (await import('leaflet')).default
+      await import('leaflet/dist/leaflet.css')
+      if (dead || !el.current) return
+      if (!lmap.current) {
+        lmap.current = L.map(el.current, { zoomControl: false, attributionControl: true }).setView([52.23, 21.01], 12)
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, attribution: '© OpenStreetMap, © CARTO' }).addTo(lmap.current)
+        lgroup.current = L.layerGroup().addTo(lmap.current)
+      }
+      lgroup.current!.clearLayers()
+      const pts: [number, number][] = []
+      for (const r of data) {
+        const node = document.createElement('div')
+        node.style.cssText = `width:34px;height:34px;border-radius:50%;border:2px solid #fff;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 14px Inter,sans-serif;color:#1a1203;background:${/^#[0-9a-f]{3,8}$/i.test(r.profiles?.color ?? '') ? r.profiles!.color : '#f5b84b'}`
+        if (r.profiles?.avatar_url) { const im = document.createElement('img'); im.src = r.profiles.avatar_url; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; node.appendChild(im) }
+        else node.textContent = (r.profiles?.nickname ?? '?')[0].toUpperCase()
+        L.marker([r.lat, r.lng], { icon: L.divIcon({ html: node, className: '', iconSize: [34, 34], iconAnchor: [17, 17] }), title: r.profiles?.nickname }).addTo(lgroup.current!)
+        pts.push([r.lat, r.lng])
+      }
+      if (pts.length) lmap.current.fitBounds(pts, { padding: [50, 50], maxZoom: 16 })
+    })()
+    return () => { dead = true }
+  }, [data])
+
+  useEffect(() => () => { lmap.current?.remove(); lmap.current = null }, [])
+
   useEffect(() => {
     if (!mapsEnabled || !data || !el.current) return
     let dead = false
@@ -74,11 +107,7 @@ export default function MapPage() {
 
   return (
     <div className="space-y-4">
-      {mapsEnabled ? (
-        <div className="glass overflow-hidden"><div ref={el} className="h-72 w-full" aria-label="Mapa ekipy" />{mapErr && <p className="p-3 text-sm text-danger">{mapErr}</p>}</div>
-      ) : (
-        <Empty>Mapa wyłączona: brak <code>VITE_GOOGLE_MAPS_API_KEY</code>. Lokalizacje działają, są poniżej jako linki.</Empty>
-      )}
+      <div className="glass overflow-hidden"><div ref={el} className="h-72 w-full" aria-label="Mapa ekipy" />{mapErr && <p className="p-3 text-sm text-danger">{mapErr}</p>}</div>
 
       <section className="glass space-y-3 p-4">
         <input className="input" placeholder="Dopisek (np. „bar na rogu”)" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Dopisek do lokalizacji" />
