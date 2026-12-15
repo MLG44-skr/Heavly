@@ -3,6 +3,9 @@ import { ArrowLeft, Camera, LogOut, Trash2 } from 'lucide-react'
 import { Avatar } from '../components/Avatar'
 import { Badges } from '../components/Badges'
 import { removeAvatar, uploadAvatar } from '../lib/avatar'
+import { useStore } from '../state/store'
+import { makeBackup, newSessionsOnly, parseBackup } from '../lib/backup'
+import { localDateStr } from '../lib/dates'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../state/auth'
@@ -15,6 +18,8 @@ const COLORS = ['#f5b84b', '#ff7a59', '#ff5c8a', '#b574ff', '#5b8cff', '#3ddc97'
 export default function Profile() {
   const { auth, profile, body, emergencyPhone, refreshProfile } = useAuth()
   const toast = useToast()
+  const { sessions, reload } = useStore()
+  const [restoring, setRestoring] = useState(false)
   const [nick, setNick] = useState('')
   const [color, setColor] = useState('#f5b84b')
   const [weight, setWeight] = useState('')
@@ -94,6 +99,38 @@ export default function Profile() {
         <p className="rounded-xl bg-white/5 p-3 text-xs text-[#b8b8c8]">Promile to szacunek (wzór Widmarka, eliminacja 0,15‰/h) z błędem ±25%. Zależą od jedzenia, tempa, zdrowia, leków. <b>Nigdy nie służą do decyzji, czy możesz prowadzić.</b></p>
       </section>
       <button className="btn btn-primary w-full" onClick={save}>Zapisz</button>
+      <section className="glass space-y-3 p-5">
+        <div className="font-display text-lg font-semibold">Kopia zapasowa</div>
+        <p className="text-xs text-[#8d8da3]">Pobierz wszystkie swoje melanże do pliku i trzymaj go u siebie. Gdy coś się stanie z bazą, wczytasz je z powrotem.</p>
+        <div className="flex gap-2">
+          <button className="btn btn-sm flex-1" onClick={() => {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(makeBackup(sessions), null, 2)], { type: 'application/json' }))
+            Object.assign(document.createElement('a'), { href: url, download: `heavly-kopia-${localDateStr(new Date())}.json` }).click()
+            URL.revokeObjectURL(url)
+          }}>Pobierz kopię</button>
+          <label className="btn btn-sm flex-1 cursor-pointer">{restoring ? 'Wczytuję…' : 'Wczytaj kopię'}
+            <input type="file" accept="application/json,.json" className="sr-only" disabled={restoring} onChange={async (e) => {
+              const f = e.target.files?.[0]; e.target.value = ''
+              if (!f) return
+              setRestoring(true)
+              try {
+                const { sessions: inc, skipped } = parseBackup(await f.text())
+                const fresh = newSessionsOnly(inc, sessions)
+                for (const s of fresh) {
+                  const ins = await supabase.from('sessions').insert({ user_id: auth!.user.id, title: s.title, started_at: s.started_at, ended_at: s.ended_at }).select('id').single()
+                  if (ins.error) throw ins.error
+                  if (s.drinks.length) {
+                    const d = await supabase.from('drinks').insert(s.drinks.map((x) => ({ ...x, session_id: ins.data.id, user_id: auth!.user.id })))
+                    if (d.error) throw d.error
+                  }
+                }
+                await reload()
+                toast(`Wczytano ${fresh.length} melanży${inc.length - fresh.length ? `, ${inc.length - fresh.length} już było` : ''}${skipped ? `, pominięto ${skipped} błędnych wpisów` : ''}`)
+              } catch (err) { toast((err as Error).message, 'error') } finally { setRestoring(false) }
+            }} />
+          </label>
+        </div>
+      </section>
       <button className="btn w-full" onClick={async () => {
         const p = prompt('Nowe hasło (min. 6 znaków):')
         if (!p) return

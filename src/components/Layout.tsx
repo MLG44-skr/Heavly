@@ -3,6 +3,7 @@ import { Flame, History, MapPin, Trophy, Users } from 'lucide-react'
 import { Avatar } from './Avatar'
 import { useAuth } from '../state/auth'
 import { useStore } from '../state/store'
+import { useNotifications } from '../lib/useNotifications'
 
 const TABS = [
   { to: '/', label: 'Start', icon: Flame, end: true },
@@ -13,7 +14,8 @@ const TABS = [
 ]
 
 export function Layout() {
-  const { profile } = useAuth()
+  const { profile, auth } = useAuth()
+  const notifs = useNotifications(auth?.user.id)
   const { pendingCount } = useStore()
   return (
     <div className="mx-auto min-h-full max-w-lg pb-28">
@@ -32,12 +34,19 @@ export function Layout() {
       <main className="px-4"><Outlet /></main>
       <nav className="fixed inset-x-0 bottom-0 z-40 mx-auto max-w-lg px-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
         <div className="glass flex justify-around p-1.5" style={{ background: 'rgba(13,13,20,.85)' }}>
-          {TABS.map(({ to, label, icon: Icon, end }) => (
+          {TABS.map(({ to, label, icon: Icon, end }) => {
+            const count = to === '/friends' ? notifs.friends : to === '/map' ? notifs.map : 0
+            return (
             <NavLink key={to} to={to} end={end} aria-label={label}
               className={({ isActive }) => `flex flex-1 flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] transition ${isActive ? 'bg-gold-400/15 text-gold-300' : 'text-[#7d7d92]'}`}>
-              <Icon size={20} />{label}
+              <span className="relative">
+                <Icon size={20} />
+                {count > 0 && <span aria-label={`${count} nowych`} className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">{count > 9 ? '9+' : count}</span>}
+              </span>
+              {label}
             </NavLink>
-          ))}
+            )
+          })}
         </div>
       </nav>
     </div>
