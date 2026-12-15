@@ -6,6 +6,7 @@ import { removeAvatar, uploadAvatar } from '../lib/avatar'
 import { useStore } from '../state/store'
 import { makeBackup, newSessionsOnly, parseBackup } from '../lib/backup'
 import { localDateStr } from '../lib/dates'
+import { disableNotify, enableNotify, notifyEnabled, notifySupported } from '../lib/notify'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../state/auth'
@@ -20,6 +21,7 @@ export default function Profile() {
   const toast = useToast()
   const { sessions, reload } = useStore()
   const [restoring, setRestoring] = useState(false)
+  const [notif, setNotif] = useState(notifyEnabled())
   const [nick, setNick] = useState('')
   const [color, setColor] = useState('#f5b84b')
   const [weight, setWeight] = useState('')
@@ -46,11 +48,33 @@ export default function Profile() {
     const w = parseNum(weight)
     if (nick.trim().length < 2) return toast('Nick min. 2 znaki', 'error')
     if (weight && !(w >= 30 && w <= 300)) return toast('Waga 30–300 kg', 'error')
-    const a = await supabase.from('profiles').update({ nickname: nick.trim(), color, share_stats: share }).eq('id', uid)
-    if (a.error) return toast(a.error.code === '23505' ? 'Ten nick jest zajęty' : a.error.message, 'error')
-    const b = await supabase.from('body_stats').upsert({ user_id: uid, weight_kg: weight ? w : null, sex: sex || null, emergency_phone: phone.trim() || null, updated_at: new Date().toISOString() })
-    if (b.error) return toast(b.error.message, 'error')
-    await refreshProfile(); toast('Zapisano')
+
+    // Każdy zapis osobno: brak jednej kolumny w bazie nie może blokować reszty (zwłaszcza wagi).
+    const problems: string[] = []
+
+    // 1) waga i płeć (najważniejsze, bez numeru telefonu)
+    const body = await supabase.from('body_stats').upsert({ user_id: uid, weight_kg: weight ? w : null, sex: sex || null, updated_at: new Date().toISOString() })
+    if (body.error) return toast(`Nie zapisano wagi: ${body.error.message}`, 'error')
+
+    // 2) numer awaryjny: tylko gdy się zmienił
+    if (phone.trim() !== (emergencyPhone ?? '')) {
+      const ph = await supabase.from('body_stats').update({ emergency_phone: phone.trim() || null }).eq('user_id', uid)
+      if (ph.error) problems.push(/emergency_phone|schema cache/i.test(ph.error.message) ? 'numer awaryjny (uruchom migrację 0005)' : `numer awaryjny: ${ph.error.message}`)
+    }
+
+    // 3) nick i kolor
+    const prof = await supabase.from('profiles').update({ nickname: nick.trim(), color }).eq('id', uid)
+    if (prof.error) problems.push(prof.error.code === '23505' ? 'nick jest zajęty' : `nick/kolor: ${prof.error.message}`)
+
+    // 4) przełącznik statystyk ekipy: tylko gdy się zmienił
+    if (share !== (profile?.share_stats ?? true)) {
+      const sh = await supabase.from('profiles').update({ share_stats: share }).eq('id', uid)
+      if (sh.error) problems.push(/share_stats|schema cache/i.test(sh.error.message) ? 'przełącznik statystyk (uruchom migrację 0004)' : `statystyki: ${sh.error.message}`)
+    }
+
+    await refreshProfile()
+    if (problems.length) toast(`Waga zapisana. Nie udało się: ${problems.join('; ')}`, 'error')
+    else toast('Zapisano')
   }
 
   return (
@@ -99,6 +123,19 @@ export default function Profile() {
         <p className="rounded-xl bg-white/5 p-3 text-xs text-[#b8b8c8]">Promile to szacunek (wzór Widmarka, eliminacja 0,15‰/h) z błędem ±25%. Zależą od jedzenia, tempa, zdrowia, leków. <b>Nigdy nie służą do decyzji, czy możesz prowadzić.</b></p>
       </section>
       <button className="btn btn-primary w-full" onClick={save}>Zapisz</button>
+      <section className="glass space-y-3 p-5">
+        <div className="font-display text-lg font-semibold">Powiadomienia</div>
+        {notifySupported() ? (
+          <>
+            <p className="text-xs text-[#8d8da3]">Zaproszenia do ekipy i lokalizacje znajomych. Działają, gdy apka jest otwarta albo działa w tle. Zamknięta na amen może nie dostać nic (to ograniczenie wersji bez serwera push). Na iPhonie najpierw dodaj apkę do ekranu głównego.</p>
+            <button className={notif ? 'btn btn-sm btn-danger' : 'btn btn-sm btn-primary'} onClick={async () => {
+              if (notif) { disableNotify(); setNotif(false); toast('Powiadomienia wyłączone'); return }
+              const ok = await enableNotify(); setNotif(ok)
+              toast(ok ? 'Powiadomienia włączone' : 'Brak zgody. Zezwól w ustawieniach przeglądarki', ok ? 'ok' : 'error')
+            }}>{notif ? 'Wyłącz powiadomienia' : 'Włącz powiadomienia'}</button>
+          </>
+        ) : <p className="text-xs text-[#8d8da3]">Ta przeglądarka nie obsługuje powiadomień. Na iPhonie dodaj apkę do ekranu głównego i otwórz ją stamtąd.</p>}
+      </section>
       <section className="glass space-y-3 p-5">
         <div className="font-display text-lg font-semibold">Kopia zapasowa</div>
         <p className="text-xs text-[#8d8da3]">Pobierz wszystkie swoje melanże do pliku i trzymaj go u siebie. Gdy coś się stanie z bazą, wczytasz je z powrotem.</p>

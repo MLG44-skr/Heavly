@@ -10,6 +10,7 @@ import { drinkTotals, fmt, money, sessionEnd, sessionTotals } from '../lib/stats
 import { formatDuration, toLocalInput } from '../lib/dates'
 import { BacInfo, BacRing } from '../components/BacCard'
 import { SafetyCard } from '../components/SafetyCard'
+import { PhotoGrid } from '../components/PhotoGrid'
 import { DrinkSheet } from '../components/DrinkSheet'
 import { TYPE_META } from '../components/presets'
 import { Confirm, Empty, Sheet, Spinner, Stat } from '../components/ui'
@@ -140,6 +141,8 @@ export default function SessionPage() {
           )
         })}
       </section>
+
+      <PhotoGrid sessionId={s.id} partyId={s.party_id ?? null} />
 
       <DrinkSheet open={!!sheet} onClose={() => setSheet(null)} initial={sheet?.drink}
         minTime={s.ended_at ? new Date(s.started_at) : undefined}

@@ -121,7 +121,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     async updateSession(id, patch) { must(await supabase.from('sessions').update(patch).eq('id', id)); await reload() },
     async endSession(id) { must(await supabase.from('sessions').update({ ended_at: new Date().toISOString() }).eq('id', id)); await reload() },
-    async deleteSession(id) { must(await supabase.from('sessions').delete().eq('id', id)); await reload() },
+    async deleteSession(id) {
+      // kasowanie wiersza sesji usuwa wpisy o zdjęciach (cascade), pliki w Storage sprzątamy sami
+      const { data: ph } = await supabase.from('photos').select('path').eq('session_id', id)
+      if (ph?.length) await supabase.storage.from('photos').remove(ph.map((p: { path: string }) => p.path))
+      must(await supabase.from('sessions').delete().eq('id', id))
+      await reload()
+    },
     async addDrink(sessionId, d) {
       const row = { ...d, id: crypto.randomUUID(), session_id: sessionId, user_id: uid } as Drink
       const r = await supabase.from('drinks').insert(row)

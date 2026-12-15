@@ -9,6 +9,7 @@ import { useAsync } from '../lib/useAsync'
 import { fmt } from '../lib/stats'
 import { Avatar } from '../components/Avatar'
 import { Empty, Spinner } from '../components/ui'
+import { PhotoGrid } from '../components/PhotoGrid'
 import { useJoinSession } from './Party'
 import type { Party, PartyRow } from '../lib/types'
 
@@ -97,6 +98,8 @@ export default function PartyDetail() {
         ))}
       </section>
       {live && <p className="px-2 text-center text-xs text-[#8d8da3]">Ranking odświeża się sam. Nie ścigaj się ponad siły, woda też się liczy 💧</p>}
+
+      <PhotoGrid partyId={party.id} title="Galeria imprezy" canAdd={live} />
 
       {isHost && live && (
         <button className="btn w-full" onClick={async () => {

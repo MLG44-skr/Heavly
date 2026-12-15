@@ -1,11 +1,22 @@
 // Heavly service worker: powłoka apki działa offline. Zapytania do API (inny origin) nie są cache'owane.
-const V = 'heavly-v1'
+const V = 'heavly-v2'
 const SHELL = new Request(self.registration.scope)
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+  )
+})
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const target = new URL(e.notification.data?.url ?? './', self.registration.scope).href
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+      const c = cs.find((x) => x.url.startsWith(self.registration.scope))
+      return c ? c.focus().then(() => c.navigate(target)) : self.clients.openWindow(target)
+    }),
   )
 })
 
