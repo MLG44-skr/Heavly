@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alcoholKcal, alcoholUnits, bacLevel, calcBAC, gramsOfAlcohol, hoursToSober } from './alcohol'
+import { alcoholKcal, alcoholUnits, bacLevel, calcBAC, gramsOfAlcohol, hoursToSober, unitsInLastHour } from './alcohol'
 
 const body = { weightKg: 80, sex: 'male' as const }
 const t0 = new Date('2026-01-01T20:00:00').getTime()
@@ -37,4 +37,12 @@ describe('promile (Widmark)', () => {
     expect(bacLevel(0.49)).toBe('warn')
     expect(bacLevel(0.5)).toBe('danger')
   })
+})
+
+describe('tempo picia', () => {
+  it('liczy tylko ostatnią godzinę', () => {
+    const now = t0 + 3 * H
+    expect(unitsInLastHour([beer(t0), beer(now - 30 * 60_000, 2)], now)).toBe(5)
+  })
+  it('ignoruje przyszłe drinki', () => expect(unitsInLastHour([beer(t0 + H)], t0)).toBe(0))
 })

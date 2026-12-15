@@ -40,7 +40,7 @@ export function typeRanking(sessions: Session[]) {
 }
 
 export const fmt = (n: number, dp = 1) => n.toFixed(dp).replace('.', ',')
-export const money = (n: number) => `${n.toFixed(n >= 100 ? 0 : 2).replace('.', ',')} zł`
+export const money = (n: number) => `${(Number.isInteger(n) || n >= 100 ? n.toFixed(0) : n.toFixed(2)).replace('.', ',')} zł`
 
 export function sessionsToCsv(sessions: Session[]) {
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`

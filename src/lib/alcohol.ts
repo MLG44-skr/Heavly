@@ -72,3 +72,13 @@ export type BacLevel = 'ok' | 'warn' | 'danger'
 export const bacLevel = (bac: number): BacLevel => (bac < 0.2 ? 'ok' : bac < 0.5 ? 'warn' : 'danger')
 
 export const formatBac = (bac: number) => bac.toFixed(2).replace('.', ',')
+
+/** Ile standardowych jednostek wypito w ostatniej godzinie (do ostrzeżenia o tempie). */
+export function unitsInLastHour(drinks: DrinkLike[], now: number = Date.now()): number {
+  return drinks
+    .filter((d) => ts(d) <= now && now - ts(d) <= HOUR)
+    .reduce((a, d) => a + alcoholUnits(d.volume_ml, d.abv, d.qty), 0)
+}
+
+/** > ok. 4 piw (10 jednostek) w godzinę = bardzo szybkie tempo. */
+export const FAST_PACE_UNITS = 6

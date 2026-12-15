@@ -5,10 +5,11 @@ import { useStore } from '../state/store'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
 import { useNow } from '../lib/useNow'
-import { calcBAC, formatBac, bacLevel } from '../lib/alcohol'
+import { calcBAC } from '../lib/alcohol'
 import { fmt, money, sessionTotals } from '../lib/stats'
 import { formatDuration } from '../lib/dates'
 import { BacInfo, BacRing } from '../components/BacCard'
+import { SafetyCard } from '../components/SafetyCard'
 import { DrinkSheet } from '../components/DrinkSheet'
 import { Confirm, Spinner, Stat } from '../components/ui'
 
@@ -57,9 +58,7 @@ export default function Home() {
             <Link to={`/s/${active.id}`} className="btn !px-3">Szczegóły</Link>
             <button className="btn btn-danger !px-3" aria-label="Zakończ melanż" onClick={() => setEnding(true)}><Square size={16} /></button>
           </div>
-          {bacLevel(bac) === 'danger' && (
-            <p className="rounded-xl bg-danger/10 p-3 text-sm text-[#ff9aa5]">Jesteś mocno wstawiony ({formatBac(bac)}‰). Woda, jedzenie, nie wsiadaj za kółko, nie wracaj sam.</p>
-          )}
+          <SafetyCard bac={bac} drinks={active.drinks} now={now} />
         </section>
       ) : (
         <button className="btn btn-primary rise w-full !py-5 text-lg" onClick={async () => {

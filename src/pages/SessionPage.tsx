@@ -9,6 +9,7 @@ import { bacTimeline, calcBAC, simulate, formatBac } from '../lib/alcohol'
 import { drinkTotals, fmt, money, sessionEnd, sessionTotals } from '../lib/stats'
 import { formatDuration, toLocalInput } from '../lib/dates'
 import { BacInfo, BacRing } from '../components/BacCard'
+import { SafetyCard } from '../components/SafetyCard'
 import { DrinkSheet } from '../components/DrinkSheet'
 import { TYPE_META } from '../components/presets'
 import { Confirm, Empty, Sheet, Spinner, Stat } from '../components/ui'
@@ -100,6 +101,8 @@ export default function SessionPage() {
         ) : null}
         {pts.length > 1 && <div className="mt-4"><BacChart pts={pts} /></div>}
       </section>
+
+      {live && <SafetyCard bac={bac} drinks={s.drinks} now={now} />}
 
       <div className="grid grid-cols-4 gap-2">
         <Stat label="Drinki" value={tot.count} />

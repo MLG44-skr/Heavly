@@ -12,7 +12,7 @@ import type { Sex } from '../lib/alcohol'
 const COLORS = ['#f5b84b', '#ff7a59', '#ff5c8a', '#b574ff', '#5b8cff', '#3ddc97', '#4dd0e1', '#e0e0e8']
 
 export default function Profile() {
-  const { auth, profile, body, refreshProfile } = useAuth()
+  const { auth, profile, body, emergencyPhone, refreshProfile } = useAuth()
   const toast = useToast()
   const [nick, setNick] = useState('')
   const [color, setColor] = useState('#f5b84b')
@@ -20,6 +20,7 @@ export default function Profile() {
   const [sex, setSex] = useState<Sex | ''>('')
   const [upBusy, setUpBusy] = useState(false)
   const [share, setShare] = useState(true)
+  const [phone, setPhone] = useState('')
 
   const onFile = async (f?: File) => {
     if (!f) return
@@ -30,8 +31,9 @@ export default function Profile() {
 
   useEffect(() => {
     if (profile) { setNick(profile.nickname); setColor(profile.color); setShare(profile.share_stats ?? true) }
+    setPhone(emergencyPhone ?? '')
     if (body) { setWeight(String(body.weightKg).replace('.', ',')); setSex(body.sex) }
-  }, [profile, body])
+  }, [profile, body, emergencyPhone])
 
   const save = async () => {
     const uid = auth!.user.id
@@ -40,7 +42,7 @@ export default function Profile() {
     if (weight && !(w >= 30 && w <= 300)) return toast('Waga 30–300 kg', 'error')
     const a = await supabase.from('profiles').update({ nickname: nick.trim(), color, share_stats: share }).eq('id', uid)
     if (a.error) return toast(a.error.code === '23505' ? 'Ten nick jest zajęty' : a.error.message, 'error')
-    const b = await supabase.from('body_stats').upsert({ user_id: uid, weight_kg: weight ? w : null, sex: sex || null, updated_at: new Date().toISOString() })
+    const b = await supabase.from('body_stats').upsert({ user_id: uid, weight_kg: weight ? w : null, sex: sex || null, emergency_phone: phone.trim() || null, updated_at: new Date().toISOString() })
     if (b.error) return toast(b.error.message, 'error')
     await refreshProfile(); toast('Zapisano')
   }
@@ -86,6 +88,7 @@ export default function Profile() {
           <div><div className="label">Płeć</div>
             <div className="flex gap-2"><button className="chip flex-1" data-on={sex === 'male'} onClick={() => setSex('male')}>Facet</button><button className="chip flex-1" data-on={sex === 'female'} onClick={() => setSex('female')}>Kobieta</button></div></div>
         </div>
+        <div><label className="label" htmlFor="pph">Numer awaryjny (kogoś zaufanego)</label><input id="pph" className="input" inputMode="tel" placeholder="+48…" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} /><p className="mt-1 text-xs text-[#8d8da3]">Przy wysokich promilach pojawi się przycisk „Zadzwoń po pomoc”. Numer widzisz tylko Ty.</p></div>
         <p className="rounded-xl bg-white/5 p-3 text-xs text-[#b8b8c8]">Promile to szacunek (wzór Widmarka, eliminacja 0,15‰/h) z błędem ±25%. Zależą od jedzenia, tempa, zdrowia, leków. <b>Nigdy nie służą do decyzji, czy możesz prowadzić.</b></p>
       </section>
       <button className="btn btn-primary w-full" onClick={save}>Zapisz</button>

@@ -82,7 +82,7 @@ export function DrinkSheet({ open, onClose, initial, onSave, minTime }: {
       if (needsSaveProduct && barcode && name.trim() && auth) {
         await supabase.from('products').upsert({ barcode, name: name.trim(), abv: a, volume_ml: v, type, created_by: auth.user.id }, { ignoreDuplicates: true })
       }
-      toast(initial ? 'Zapisano zmiany' : `Dodano: ${qty}× ${name.trim() || 'drink'}`)
+      toast(initial ? 'Zapisano zmiany' : `Dodano: ${qty}× ${name.trim() || 'drink'}${total >= 2.5 ? ' · 💧 dołóż wodę' : ''}`)
       onClose()
     } catch (e) {
       toast((e as Error).message, 'error')
